@@ -1,6 +1,6 @@
 // เก็บแอปไว้ในเครื่อง เปิดครั้งแรกตอนมีเน็ตแล้ว ครั้งต่อไปเปิดได้แม้ไม่มีเน็ต
 // ถ้าแก้ไขข้อสอบแล้วอัปโหลดใหม่ ให้เปลี่ยนเลขเวอร์ชันด้านล่างด้วย
-const VERSION = 'mea-tech3-v1';
+const VERSION = 'mea-tech3-v2';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

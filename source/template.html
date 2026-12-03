@@ -152,6 +152,18 @@ details.set summary::after{content:" ›";color:var(--muted)}
 .exp .v{font-weight:700}
 .exp.ok .v{color:var(--ok)} .exp.no .v{color:var(--bad)}
 .exp p{margin:0}
+.exp .ans{font-weight:600}
+.exp .lab{font-weight:700;color:var(--cu);margin-top:6px}
+.fx{border:1.5px solid var(--ink);border-radius:8px;padding:8px 12px;text-align:center;font-weight:500;background:var(--sheet);margin:4px 0}
+.st{padding-left:1.4em;font-variant-numeric:tabular-nums}
+.so{font-weight:700}
+.ctx{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0 0;display:grid;gap:6px;font-size:.95em;line-height:1.65}
+.ctx p{margin:0}
+.ctx .cap{font-size:.8em;color:var(--muted);font-weight:600}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tw table{border-collapse:collapse;font-size:.9em;min-width:100%;background:var(--sheet)}
+.tw th,.tw td{border:1px solid var(--line);padding:5px 8px;text-align:center;white-space:nowrap}
+.tw th{background:var(--soft);font-weight:600}
 @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .foot{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .foot .wrap{display:flex;gap:10px;align-items:center;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}
@@ -317,9 +329,14 @@ details.set summary::after{content:" ›";color:var(--muted)}
 <script>
 {
 const RAW = /*__BANK__*/[];
+const CTX = /*__CTX__*/[];
 const SECS = [
   {id:'mea', name:'ความรู้เกี่ยวกับ กฟน.', g:0},
-  {id:'apt', name:'Aptitude Test (คณิต ตรรกะ การอ่าน)', g:0},
+  {id:'apt', name:'Aptitude: คณิตศาสตร์และโจทย์ปัญหา', g:0},
+  {id:'ser', name:'Aptitude: อนุกรม', g:0},
+  {id:'cond', name:'Aptitude: เงื่อนไขสัญลักษณ์และเงื่อนไขภาษา', g:0},
+  {id:'table', name:'Aptitude: วิเคราะห์ข้อมูลจากตาราง', g:0},
+  {id:'reason', name:'Aptitude: สรุปความและเหตุผล', g:0},
   {id:'sjt', name:'สมรรถนะ ค่านิยม และ Managerial Skills', g:0},
   {id:'digi', name:'Digital Literacy และนวัตกรรม', g:0},
   {id:'eng', name:'ภาษาอังกฤษ', g:0},
@@ -329,13 +346,35 @@ const SECS = [
   {id:'tx', name:'หม้อแปลงไฟฟ้า', g:1},
   {id:'mnt', name:'ซ่อมบำรุงและความปลอดภัย', g:1},
   {id:'pwr', name:'ระบบไฟฟ้ากำลัง', g:1},
+  {id:'set1', name:'แนวข้อสอบไฟฟ้า ชุดที่ 1', g:1},
+  {id:'set2', name:'แนวข้อสอบไฟฟ้า ชุดที่ 2', g:1},
   {id:'math', name:'คณิตศาสตร์ช่าง', g:1},
   {id:'office', name:'Microsoft Office', g:1}
 ];
 const GROUPS = ['ความรู้ทั่วไป','วิชาเฉพาะตำแหน่ง'];
 const GCOL = ['var(--blue)','var(--cu)'];
 const SM = Object.fromEntries(SECS.map(s => [s.id, s]));
-const Q = RAW.map(r => ({id:r[0], s:r[1], q:r[2], c:r[3], a:r[4], e:r[5], f:r[6]}));
+const Q = RAW.map(r => ({id:r[0], s:r[1], q:r[2], c:r[3], a:r[4], e:r[5], f:r[6], x: r[7] >= 0 ? CTX[r[7]] : ''}));
+function rich(text){
+  let h = '', tbl = [];
+  const flush = () => {
+    if (!tbl.length) return;
+    const rows = tbl.map(l => l.replace(/^\s*\|/, '').replace(/\|\s*$/, '').split('|').map(x => x.trim()));
+    h += '<div class="tw"><table>' + rows.map((r, i) => '<tr>' + r.map(c => i ? `<td>${esc(c)}</td>` : `<th>${esc(c)}</th>`).join('') + '</tr>').join('') + '</table></div>';
+    tbl = [];
+  };
+  String(text).split('\n').forEach(l => {
+    if (/^\s*\|/.test(l)){ tbl.push(l); return; }
+    flush();
+    if (!l.trim()) return;
+    if (l.startsWith('■ ')) h += `<div class="fx">${esc(l.slice(2))}</div>`;
+    else if (l.startsWith('∴ ')) h += `<p class="so">${esc(l)}</p>`;
+    else if (/^\s*[=→]/.test(l)) h += `<p class="st">${esc(l.trim())}</p>`;
+    else h += `<p>${esc(l)}</p>`;
+  });
+  flush();
+  return h;
+}
 const QM = Object.fromEntries(Q.map(x => [x.id, x]));
 const LET = ['ก','ข','ค','ง'];
 const KEY = 'mea-tech3-quiz-v1';
@@ -412,7 +451,7 @@ function renderHome(){
     $('resumeText').innerHTML = `<b>ทำค้างไว้:</b> ${esc(c.title)} · ตอบแล้ว <span class="num">${answered}/${c.ids.length}</span> ข้อ`;
   }
   $('groups').innerHTML = GROUPS.map((gn, gi) => {
-    const secs = SECS.filter(s => s.g === gi);
+    const secs = SECS.filter(s => s.g === gi && Q.some(x => x.s === s.id));
     const ids = Q.filter(x => SM[x.s].g === gi).map(x => x.id);
     return `<h2>${gn} <span class="num">${ids.length} ข้อ</span></h2><div class="secs">` + secs.map(s => {
       const sids = Q.filter(x => x.s === s.id).map(x => x.id), st = secStats(sids);
@@ -476,6 +515,7 @@ function renderQuiz(){
   $('qMark').querySelector('path').setAttribute('fill', mk ? 'currentColor' : 'none');
   const sec = SM[q.s];
   let h = `<span class="tag" style="--c:${GCOL[sec.g]}"><i></i>${esc(sec.name)}</span>
+    ${q.x ? `<div class="ctx"><span class="cap">อ่านข้อมูลต่อไปนี้แล้วตอบคำถาม</span>${rich(q.x)}</div>` : ''}
     <p class="qtext"><span class="qno">${c.idx + 1}.</span>${esc(q.q)}</p><div class="chs" role="group" aria-label="ตัวเลือก">`;
   p.forEach((oi, pos) => {
     let cls = 'ch';
@@ -491,7 +531,7 @@ function renderQuiz(){
     const ok = chosen === q.a, pos = p.indexOf(q.a);
     const verdict = chosen == null ? 'ไม่ได้ตอบข้อนี้' : ok ? '✓ ถูกต้อง' : '✗ ยังไม่ถูก';
     h += `<div class="exp ${ok ? 'ok' : 'no'}" id="expBox"><p class="v">${verdict}</p>
-      ${ok ? '' : `<p>คำตอบที่ถูก: <b>${LET[pos]}. ${esc(q.c[q.a])}</b></p>`}<p>${esc(q.e)}</p></div>`;
+      <p class="ans">ตอบ ${LET[pos]}. ${esc(q.c[q.a])}</p><p class="lab">แนวคิด</p>${rich(q.e)}</div>`;
   }
   $('qBody').innerHTML = h;
   renderFoot();

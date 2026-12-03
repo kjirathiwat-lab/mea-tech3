@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d2127">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ติวช่างไฟฟ้า 3">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>ติวสอบช่างไฟฟ้า 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE: a calm study companion for a technician's exam — plain Thai, no fuss, one thing at a time
+   IDEA: an electrician's panel — a graphite switchboard band with a panel meter, and the TIS 11 cable colours as the running stripe
+   PICTURE: an analog panel meter whose needle shows how many questions you have mastered
+   COLOUR and TYPE: white sheet, graphite band, copper accent, wire-blue for selection; IBM Plex Sans Thai + Plex Mono for numbers
+   LAYOUT: one column up to 760px; sections in two columns on tablets; quiz pinned with a bottom action bar for thumbs */
+:root{color-scheme:light;
+  --bg:#ffffff; --sheet:#ffffff; --soft:#f4f4f2; --ink:#17191c; --muted:#5d6168; --line:#e2e2de;
+  --band:#1d2127; --bandInk:#f2f2f0; --bandMuted:#a9b0b8;
+  --cu:#b85f26; --cuSoft:#fbeee5; --blue:#1f5fd0; --blueSoft:#e9f0fd;
+  --ok:#17784b; --okSoft:#e6f4ec; --bad:#c2302a; --badSoft:#fcebea; --star:#b7791f; --onCu:#ffffff;
+  --f:"IBM Plex Sans Thai",system-ui,-apple-system,"Segoe UI","Noto Sans Thai","Leelawadee UI",sans-serif;
+  --m:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --fs:16px}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;
+  --bg:#101215; --sheet:#181b1f; --soft:#1f2328; --ink:#e9eaec; --muted:#9ba1a8; --line:#2c3036; --band:#0b0d10;
+  --cu:#e5904f; --cuSoft:#33241a; --blue:#79a8ff; --blueSoft:#1a2740;
+  --ok:#55c891; --okSoft:#14291f; --bad:#ff7a70; --badSoft:#331b1a; --star:#f0b44c; --onCu:#1a1008}}
+:root[data-theme=dark]{color-scheme:dark;
+  --bg:#101215; --sheet:#181b1f; --soft:#1f2328; --ink:#e9eaec; --muted:#9ba1a8; --line:#2c3036; --band:#0b0d10;
+  --cu:#e5904f; --cuSoft:#33241a; --blue:#79a8ff; --blueSoft:#1a2740;
+  --ok:#55c891; --okSoft:#14291f; --bad:#ff7a70; --badSoft:#331b1a; --star:#f0b44c; --onCu:#1a1008}
+:root.big{--fs:18.5px}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs)/1.6 var(--f);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:2.5px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.num{font-family:var(--m);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.small{font-size:.86em}
+
+/* band */
+.band{background:var(--band);color:var(--bandInk);padding-top:max(18px,env(safe-area-inset-top))}
+.band .wrap{display:grid;gap:6px 20px;grid-template-columns:minmax(0,1fr);padding-bottom:18px}
+.band h1{font-size:clamp(26px,6.4vw,38px);line-height:1.12;margin:6px 0 4px;font-weight:700;text-wrap:balance}
+.band .lede{color:var(--bandMuted);margin:0;font-size:.95em}
+.meter{display:grid;justify-items:center;gap:2px;padding-top:6px}
+.meter svg{width:min(280px,74vw);height:auto;display:block}
+.meter .big{font:600 44px/1 var(--m);color:#fff}
+.meter .cap{color:var(--bandMuted);font-size:.9em}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.stat{background:#262b33;border-radius:10px;padding:10px 8px;text-align:center}
+.stat b{display:block;font:600 22px/1.2 var(--m);color:#fff}
+.stat span{font-size:.8em;color:var(--bandMuted)}
+.cable{height:8px;background:linear-gradient(90deg,#8a4b2a 0 20%,#121212 20% 40%,#8a8f96 40% 60%,#2f6fd6 60% 80%,#3c9a3c 80% 100%)}
+.cable::after{content:"";display:block;height:3px;margin-left:80%;background:repeating-linear-gradient(90deg,#e6c229 0 10px,transparent 10px 20px)}
+@media(min-width:700px){.band .wrap{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center}.meter{grid-row:1/4;grid-column:2}}
+
+/* home */
+main{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+.resume{margin-top:16px;border:1.5px solid var(--cu);background:var(--cuSoft);border-radius:12px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.resume p{margin:0;flex:1 1 220px}
+.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.act{appearance:none;border:1px solid var(--line);background:var(--sheet);border-radius:12px;padding:14px;text-align:left;cursor:pointer;display:grid;gap:2px;min-height:76px}
+.act b{font-size:1.02em}
+.act span{color:var(--muted);font-size:.84em;line-height:1.4}
+.act.primary{background:var(--cu);border-color:var(--cu);color:var(--onCu)}
+.act.primary span{color:var(--onCu);opacity:.9}
+.act:disabled{opacity:.5;cursor:not-allowed}
+h2{font-size:1.25em;line-height:1.25;margin:28px 0 10px;display:flex;align-items:baseline;gap:10px}
+h2 .num{font-size:.62em;color:var(--muted);font-weight:500}
+.secs{display:grid;gap:10px}
+@media(min-width:640px){.secs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sec{appearance:none;border:1px solid var(--line);background:var(--sheet);border-radius:12px;padding:12px 14px 12px 16px;text-align:left;cursor:pointer;display:grid;gap:6px;position:relative;overflow:hidden;min-height:44px}
+.sec::before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:var(--c)}
+.sec .t{font-weight:600;line-height:1.35}
+.sec .m{display:flex;justify-content:space-between;gap:8px;font-size:.84em;color:var(--muted)}
+.bar{height:6px;border-radius:3px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c,var(--cu));border-radius:3px}
+.hist{display:grid;gap:6px}
+.hrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--sheet);font-size:.92em}
+.hrow .sc{font:600 1.05em var(--m);text-align:right}
+.empty{color:var(--muted);font-size:.92em;padding:12px;border:1px dashed var(--line);border-radius:10px}
+details.set{margin-top:28px;border-top:1px solid var(--line);padding-top:6px}
+details.set summary{cursor:pointer;padding:10px 0;font-weight:600;list-style:none}
+details.set summary::-webkit-details-marker{display:none}
+details.set summary::after{content:" ›";color:var(--muted)}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.opt p{margin:0}
+.sw{appearance:none;width:52px;height:30px;border-radius:15px;border:0;background:var(--line);position:relative;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
+.sw[aria-checked=true]{background:var(--ok)}
+.sw[aria-checked=true]::after{transform:translateX(22px)}
+.btn{appearance:none;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 16px;font-weight:600;cursor:pointer;min-height:44px}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.cu{background:var(--cu);border-color:var(--cu);color:var(--onCu)}
+.btn.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn.sm{padding:6px 12px;min-height:38px;font-size:.92em}
+.note{font-size:.86em;color:var(--muted);line-height:1.6;margin-top:22px}
+.note p{margin:0 0 8px}
+
+/* setup */
+.panel{border:1px solid var(--line);border-radius:14px;background:var(--sheet);padding:16px;margin-top:16px;display:grid;gap:14px}
+.panel h3{margin:0;font-size:1.05em}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{appearance:none;border:1.5px solid var(--line);background:var(--sheet);border-radius:999px;padding:8px 16px;cursor:pointer;min-height:44px}
+.seg button[aria-pressed=true]{border-color:var(--blue);background:var(--blueSoft);color:var(--blue);font-weight:600}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.top .wrap{display:flex;align-items:center;gap:8px;min-height:56px}
+.ib{appearance:none;border:0;background:transparent;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;cursor:pointer;flex:none;color:var(--ink)}
+.ib:hover{background:var(--soft)}
+.ib svg{width:24px;height:24px}
+.ib[aria-pressed=true]{color:var(--star)}
+.top .ttl{flex:1;overflow:hidden}
+.top .ttl b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.95em}
+.top .ttl span{font-size:.8em;color:var(--muted);white-space:nowrap}
+.clock{font:600 1em var(--m);padding:4px 10px;border-radius:8px;background:var(--soft)}
+.clock.low{background:var(--badSoft);color:var(--bad)}
+.prog{height:4px;background:var(--soft)}
+.prog i{display:block;height:100%;background:var(--cu);transition:width .2s}
+
+/* quiz */
+.qwrap{padding-top:18px;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:.8em;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.tag i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.qtext{font-size:1.12em;font-weight:500;line-height:1.6;margin:12px 0 16px;white-space:pre-line}
+.qno{font:600 .9em var(--m);color:var(--cu);margin-right:6px}
+.chs{display:grid;gap:10px}
+.ch{appearance:none;border:1.5px solid var(--line);background:var(--sheet);border-radius:12px;padding:11px 14px;display:flex;gap:12px;align-items:flex-start;text-align:left;cursor:pointer;min-height:56px;line-height:1.5}
+.ch .bub{flex:none;width:32px;height:32px;border-radius:50%;border:1.5px solid var(--cu);color:var(--cu);display:grid;place-items:center;font-weight:600;font-size:.95em;margin-top:-2px}
+.ch .tx{padding-top:2px}
+@media(hover:hover){.ch:not(:disabled):hover{border-color:var(--ink)}}
+.ch.sel{border-color:var(--blue);background:var(--blueSoft)}
+.ch.sel .bub{background:var(--blue);border-color:var(--blue);color:#fff}
+.ch.right{border-color:var(--ok);background:var(--okSoft)}
+.ch.right .bub{background:var(--ok);border-color:var(--ok);color:#fff}
+.ch.wrong{border-color:var(--bad);background:var(--badSoft)}
+.ch.wrong .bub{background:var(--bad);border-color:var(--bad);color:#fff}
+.ch:disabled{cursor:default}
+.ch.dim{opacity:.62}
+.exp{scroll-margin-bottom:100px;margin-top:16px;border-radius:12px;padding:14px 16px;background:var(--soft);border-left:4px solid var(--ok);display:grid;gap:6px;animation:rise .2s ease-out}
+.exp.no{border-left-color:var(--bad)}
+.exp .v{font-weight:700}
+.exp.ok .v{color:var(--ok)} .exp.no .v{color:var(--bad)}
+.exp p{margin:0}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.foot{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.foot .wrap{display:flex;gap:10px;align-items:center;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}
+.foot .grow{flex:1}
+.foot .btn{min-width:96px}
+.confirm{width:100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.92em}
+.confirm p{margin:0;flex:1 1 200px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px;margin-top:4px}
+.gb{appearance:none;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--sheet);cursor:pointer;font:600 .85em var(--m)}
+.gb.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.gb.cur{outline:2.5px solid var(--cu);outline-offset:2px}
+.gb.flag{border-color:var(--star);box-shadow:inset 0 0 0 2px var(--star)}
+.gb.r{background:var(--ok);border-color:var(--ok);color:#fff}
+.gb.w{background:var(--bad);border-color:var(--bad);color:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.8em;color:var(--muted)}
+
+/* result */
+.score{display:grid;justify-items:center;text-align:center;gap:2px;padding:26px 0 8px}
+.score .big{font:600 clamp(52px,16vw,76px)/1 var(--m);color:var(--cu)}
+.score .pct{font:600 1.3em var(--m)}
+.rows{display:grid;gap:10px}
+.rrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+.rrow .bar{grid-column:1/-1}
+.rrow .n{font:600 .92em var(--m)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.btns .btn{flex:1 1 160px}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:.9em;z-index:9;max-width:90vw;text-align:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<section id="v-home">
+  <div class="band">
+    <div class="wrap">
+      <div>
+        <h1>ติวสอบช่างเทคนิคไฟฟ้า 3</h1>
+        <p class="lede">แนวข้อสอบ กฟน. ทุกหมวด พร้อมเฉลยและคำอธิบาย ทำได้ทั้งมือถือและแท็บเล็ต</p>
+      </div>
+      <div class="meter" aria-live="polite">
+        <svg viewBox="0 0 240 140" role="img" aria-label="มาตรวัดความคืบหน้า" id="gauge"></svg>
+        <div class="big num" id="gPct">0%</div>
+        <div class="cap" id="gCap">ตอบถูกแล้ว 0 ข้อ</div>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="sDone">0</b><span>ข้อที่เคยทำ</span></div>
+        <div class="stat"><b id="sAcc">–</b><span>ความแม่นยำ</span></div>
+        <div class="stat"><b id="sWrong">0</b><span>ข้อที่ยังผิด</span></div>
+      </div>
+    </div>
+    <div class="cable" aria-hidden="true"></div>
+  </div>
+  <main class="wrap">
+    <div class="resume" id="resume" hidden>
+      <p id="resumeText"></p>
+      <button class="btn cu sm" id="resumeGo">ทำต่อ</button>
+      <button class="btn ghost sm" id="resumeDrop">ยกเลิกชุดนี้</button>
+    </div>
+    <div class="actions">
+      <button class="act primary" id="aExam"><b>จำลองสอบ</b><span>สุ่มข้อสอบ จับเวลา ดูคะแนนตอนส่ง</span></button>
+      <button class="act" id="aRandom"><b>สุ่มฝึก 20 ข้อ</b><span>คละทุกหมวด เห็นเฉลยทันที</span></button>
+      <button class="act" id="aWrong"><b>ทบทวนข้อที่ผิด</b><span id="aWrongS">ยังไม่มีข้อที่ผิด</span></button>
+      <button class="act" id="aMark"><b>ข้อที่บุ๊กมาร์กไว้</b><span id="aMarkS">ยังไม่มีบุ๊กมาร์ก</span></button>
+    </div>
+    <div id="groups"></div>
+    <h2>ผลสอบจำลองล่าสุด</h2>
+    <div class="hist" id="hist"></div>
+    <details class="set">
+      <summary>ตั้งค่า</summary>
+      <div class="opt"><p>สลับลำดับตัวเลือกทุกครั้งที่เริ่มชุดใหม่<br><span class="small muted">กันการจำตำแหน่งคำตอบ</span></p><button class="sw" role="switch" id="oShuf" aria-label="สลับลำดับตัวเลือก"></button></div>
+      <div class="opt"><p>ตัวอักษรใหญ่</p><button class="sw" role="switch" id="oBig" aria-label="ตัวอักษรใหญ่"></button></div>
+      <div class="opt"><p>ล้างความคืบหน้าทั้งหมด<br><span class="small muted">ลบสถิติ บุ๊กมาร์ก และผลสอบในเครื่องนี้</span></p><button class="btn ghost sm" id="oReset">ล้างข้อมูล</button></div>
+      <div class="confirm" id="resetAsk" hidden><p>ยืนยันล้างข้อมูลทั้งหมด? ย้อนกลับไม่ได้</p><button class="btn bad sm" id="resetYes">ล้างเลย</button><button class="btn ghost sm" id="resetNo">ยกเลิก</button></div>
+    </details>
+    <div class="note">
+      <p>ข้อสอบในแอปนี้แต่งขึ้นใหม่ทั้งหมดเพื่อใช้ทบทวน ครอบคลุมหัวข้อตามแนวการสอบตำแหน่งช่างเทคนิคไฟฟ้า 3 ของ กฟน. ไม่ใช่ข้อสอบจริง และไม่ใช่เอกสารของ กฟน.</p>
+      <p>ความคืบหน้าบันทึกไว้ในเบราว์เซอร์ของเครื่องนี้เท่านั้น ถ้าเปลี่ยนเครื่องหรือล้างข้อมูลเบราว์เซอร์ สถิติจะเริ่มใหม่</p>
+      <p>ติดตั้งเป็นแอปแล้วใช้ได้แม้ไม่มีเน็ต: บน iPhone/iPad ใช้ Safari กดปุ่มแชร์ แล้วเลือก “เพิ่มไปยังหน้าจอโฮม” · บน Android ใช้ Chrome กดเมนู ⋮ แล้วเลือก “เพิ่มลงในหน้าจอหลัก”</p>
+    </div>
+  </main>
+</section>
+
+<!-- EXAM SETUP -->
+<section id="v-setup" hidden>
+  <div class="top"><div class="wrap">
+    <button class="ib" data-home aria-label="กลับหน้าแรก"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="ttl"><b>ตั้งค่าการจำลองสอบ</b></div>
+  </div></div>
+  <main class="wrap">
+    <div class="panel">
+      <h3>ขอบเขตข้อสอบ</h3>
+      <div class="seg" id="xScope">
+        <button data-v="all" aria-pressed="true">ทุกหมวด</button>
+        <button data-v="0" aria-pressed="false">ความรู้ทั่วไป</button>
+        <button data-v="1" aria-pressed="false">วิชาเฉพาะตำแหน่ง</button>
+      </div>
+      <h3>จำนวนข้อ</h3>
+      <div class="seg" id="xN">
+        <button data-v="20" aria-pressed="false">20 ข้อ</button>
+        <button data-v="40" aria-pressed="true">40 ข้อ</button>
+        <button data-v="80" aria-pressed="false">80 ข้อ</button>
+      </div>
+      <h3>จับเวลา</h3>
+      <div class="seg" id="xT">
+        <button data-v="1" aria-pressed="true">1 นาทีต่อข้อ</button>
+        <button data-v="0" aria-pressed="false">ไม่จับเวลา</button>
+      </div>
+      <p class="small muted" id="xInfo"></p>
+      <button class="btn cu" id="xStart">เริ่มทำข้อสอบ</button>
+    </div>
+  </main>
+</section>
+
+<!-- QUIZ -->
+<section id="v-quiz" hidden>
+  <div class="top">
+    <div class="wrap">
+      <button class="ib" data-home aria-label="กลับหน้าแรก (เก็บความคืบหน้าไว้)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="ttl"><b id="qTitle"></b><span id="qCount" class="num"></span></div>
+      <span class="clock num" id="qClock" hidden></span>
+      <button class="ib" id="qGrid" aria-label="ภาพรวมทุกข้อ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="12" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
+      <button class="ib" id="qMark" aria-label="บุ๊กมาร์กข้อนี้" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></button>
+    </div>
+    <div class="prog"><i id="qProg"></i></div>
+  </div>
+  <div class="wrap qwrap">
+    <div id="gridPanel" class="panel" hidden>
+      <div class="legend" id="gridLegend"></div>
+      <div class="grid" id="gridBox"></div>
+    </div>
+    <div id="qBody"></div>
+  </div>
+  <div class="foot">
+    <div class="wrap" id="qFoot"></div>
+  </div>
+</section>
+
+<!-- RESULT -->
+<section id="v-result" hidden>
+  <div class="top"><div class="wrap">
+    <button class="ib" data-home aria-label="กลับหน้าแรก"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="ttl"><b id="rTitle">สรุปผล</b></div>
+  </div></div>
+  <main class="wrap">
+    <div class="score">
+      <div class="big" id="rScore"></div>
+      <div class="pct" id="rPct"></div>
+      <div class="muted small" id="rMeta"></div>
+    </div>
+    <h2>แยกตามหมวด</h2>
+    <div class="rows" id="rRows"></div>
+    <div class="btns">
+      <button class="btn cu" id="rWrong">ดูเฉลยข้อที่ผิด</button>
+      <button class="btn ghost" id="rAll">ดูเฉลยทุกข้อ</button>
+      <button class="btn ghost" id="rAgain">ทำชุดใหม่</button>
+    </div>
+  </main>
+</section>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+{
+const RAW = [["mea1","mea","การไฟฟ้านครหลวง (กฟน.) สถาปนาอย่างเป็นทางการเมื่อวันที่เท่าใด",["20 กันยายน พ.ศ. 2427","1 พฤษภาคม พ.ศ. 2512","20 ธันวาคม พ.ศ. 2456","1 สิงหาคม พ.ศ. 2501"],3,"รัฐบาลรวมการไฟฟ้ากรุงเทพกับกองไฟฟ้าหลวงสามเสนเป็นรัฐวิสาหกิจชื่อการไฟฟ้านครหลวงเมื่อ 1 ส.ค. 2501 จึงเป็นวันสถาปนา ส่วน 20 ก.ย. 2427 คือวันเปิดใช้ไฟฟ้าครั้งแรกในไทย 20 ธ.ค. 2456 คือวันที่โรงไฟฟ้าสามเสนเดินเครื่องครั้งแรก และ 1 พ.ค. 2512 คือวันก่อตั้ง กฟผ.",0],["mea2","mea","เขตจำหน่ายไฟฟ้าของ กฟน. ครอบคลุมจังหวัดใดบ้าง",["กรุงเทพมหานคร นนทบุรี และปทุมธานี","กรุงเทพมหานคร ปทุมธานี และสมุทรปราการ","กรุงเทพมหานคร นนทบุรี และสมุทรปราการ","กรุงเทพมหานคร สมุทรปราการ และสมุทรสาคร"],2,"กฟน. ดูแล 3 จังหวัด คือ กทม. นนทบุรี และสมุทรปราการ ส่วนอีก 74 จังหวัดเป็นพื้นที่ของการไฟฟ้าส่วนภูมิภาค (กฟภ.) รวมถึงปทุมธานีและสมุทรสาครด้วย",0],["mea3","mea","กฟน. เป็นรัฐวิสาหกิจในสังกัดกระทรวงใด",["กระทรวงมหาดไทย","กระทรวงอุตสาหกรรม","กระทรวงการคลัง","กระทรวงพลังงาน"],0,"กฟน. และ กฟภ. สังกัดกระทรวงมหาดไทย ส่วน กฟผ. ซึ่งผลิตและส่งไฟฟ้าสังกัดกระทรวงพลังงาน",0],["mea4","mea","กฟน. เกิดจากการรวมหน่วยงานใดเข้าด้วยกัน",["การไฟฟ้ากรุงเทพ กับ การไฟฟ้าส่วนภูมิภาค","การไฟฟ้ากรุงเทพ กับ กองไฟฟ้าหลวงสามเสน","กองไฟฟ้าหลวงสามเสน กับ การลิกไนต์","บริษัทไฟฟ้าสยาม กับ การไฟฟ้ายันฮี"],1,"การไฟฟ้ากรุงเทพดูแลฝั่งใต้คลองบางกอกน้อยและคลองบางลำพู กองไฟฟ้าหลวงสามเสนดูแลฝั่งเหนือ ปี 2501 รัฐบาลรวมทั้งสองแห่งเป็น กฟน.",0],["mea5","mea","ประเทศไทยเปิดใช้ไฟฟ้าครั้งแรกเมื่อใด",["20 กันยายน พ.ศ. 2427 ตรงกับวันคล้ายวันพระราชสมภพของรัชกาลที่ 5","20 ธันวาคม พ.ศ. 2456 ตรงกับวันเปิดโรงไฟฟ้าสามเสน","24 มิถุนายน พ.ศ. 2475 ตรงกับวันเปลี่ยนแปลงการปกครอง","1 สิงหาคม พ.ศ. 2501 ตรงกับวันสถาปนา กฟน."],0,"เจ้าพระยาสุรศักดิ์มนตรี (ขณะเป็นหมื่นไวยวรนาถ) สั่งเครื่องกำเนิดไฟฟ้าจากอังกฤษและเปิดใช้ครั้งแรกวันที่ 20 ก.ย. 2427 ซึ่งเป็นวันคล้ายวันพระราชสมภพของพระบาทสมเด็จพระจุลจอมเกล้าเจ้าอยู่หัว",0],["mea6","mea","บุคคลใดได้รับการยกย่องเป็น “บิดาแห่งการไฟฟ้าไทย”",["เจ้าพระยาสุรศักดิ์มนตรี (เจิม แสง-ชูโต)","เจ้าพระยายมราช (ปั้น สุขุม)","เจ้าพระยาภาสกรวงศ์ (พร บุนนาค)","สมเด็จพระเจ้าบรมวงศ์เธอ กรมพระยาดำรงราชานุภาพ"],0,"ท่านเห็นกรุงปารีสสว่างไสวด้วยไฟฟ้าขณะเป็นอุปทูตในยุโรป จึงนำไฟฟ้ามาใช้ครั้งแรกในปี 2427 ส่วนเจ้าพระยายมราชเป็นผู้ดำเนินการสร้างโรงไฟฟ้าสามเสน",0],["mea7","mea","ไฟฟ้าที่เปิดใช้ครั้งแรกในประเทศไทยจ่ายไปให้แสงสว่างที่ใด",["วัดพระเชตุพนวิมลมังคลาราม","พระที่นั่งอนันตสมาคม พระราชวังดุสิต","ศาลาว่าการกรุงเทพมหานคร","พระที่นั่งจักรีมหาปราสาท ในพระบรมมหาราชวัง"],3,"เครื่องกำเนิดไฟฟ้าตั้งที่โรงทหารหน้า (ปัจจุบันคือกระทรวงกลาโหม) แล้วเดินสายใต้ดินไปยังพระบรมมหาราชวัง ส่วนพระที่นั่งอนันตสมาคมสร้างภายหลังในยุคพระราชวังดุสิต",0],["mea8","mea","กองไฟฟ้าหลวงสามเสนเริ่มเดินเครื่องผลิตไฟฟ้าครั้งแรกเมื่อใด",["1 มกราคม พ.ศ. 2493","1 สิงหาคม พ.ศ. 2501","20 ธันวาคม พ.ศ. 2456","20 กันยายน พ.ศ. 2427"],2,"โรงไฟฟ้าสามเสนทดลองเดินเครื่องครั้งแรกวันที่ 20 ธ.ค. 2456 และเริ่มขายไฟให้ประชาชนอย่างเป็นทางการราวต้นปี 2457",0],["mea9","mea","บริษัท AEG ผู้ประมูลก่อสร้างโรงไฟฟ้าสามเสน เป็นบริษัทจากประเทศใด",["อังกฤษ","เยอรมนี","เดนมาร์ก","ฝรั่งเศส"],1,"AEG ย่อมาจาก Allgemeine Elektricitäts-Gesellschaft เป็นบริษัทเยอรมัน ส่วนเดนมาร์กเกี่ยวข้องกับกิจการรถรางและบริษัทไฟฟ้าสยามในยุคต้น",0],["mea10","mea","กิจการไฟฟ้าฝั่งที่ต่อมาเป็น “การไฟฟ้ากรุงเทพ” มีจุดเริ่มต้นจากสัมปทานกิจการใด",["โทรเลข","ประปา","รถราง","รถไฟ"],2,"ปี 2430 รัฐบาลให้สัมปทานเดินรถราง ช่วงแรกใช้ม้าลาก ต่อมาเปลี่ยนเป็นรถรางไฟฟ้าและพัฒนาเป็นบริษัทไฟฟ้าสยาม เมื่อหมดสัมปทานปี 2493 รัฐบาลรับช่วงเป็นการไฟฟ้ากรุงเทพ",0],["mea11","mea","วิสัยทัศน์ของ กฟน. คือข้อใด",["ผู้นำธุรกิจพลังงานไฟฟ้าแห่งภูมิภาคอาเซียน","พลังงานเพื่อวิถีชีวิตเมืองมหานคร (Energy for city life, Energize smart living)","ไฟฟ้ามั่นคง ทั่วถึง เพื่อคนไทยทุกคน","นวัตกรรมพลังงานไฟฟ้าเพื่อชีวิตที่ดีกว่า"],1,"วิสัยทัศน์ กฟน. คือ “พลังงานเพื่อวิถีชีวิตเมืองมหานคร” ส่วน “นวัตกรรมพลังงานไฟฟ้าเพื่อชีวิตที่ดีกว่า” เป็นวิสัยทัศน์ของ กฟผ. ระวังสับสน",0],["mea12","mea","ค่านิยมของ กฟน. “CHANGE” ตัวอักษร A ย่อมาจากข้อใด",["Achievement – มุ่งผลสัมฤทธิ์","Agility – ปรับเปลี่ยนทันการณ์","Accountability – รับผิดชอบต่อผลงาน","Accuracy – ถูกต้องแม่นยำ"],1,"CHANGE = Customer Focus (มุ่งเน้นลูกค้า), Harmonization (ทำงานสอดประสาน), Agility (ปรับเปลี่ยนทันการณ์), New Ideas (สรรสร้างสิ่งใหม่), Governance (โปร่งใส คุณธรรม), Efficiency (ล้ำเลิศประสิทธิภาพ)",0],["mea13","mea","พฤติกรรม “ทำงานโปร่งใส มีคุณธรรม ปฏิบัติตามกฎระเบียบ” ตรงกับค่านิยม CHANGE ตัวใด",["E – Efficiency","C – Customer Focus","H – Harmonization","G – Governance"],3,"Governance หมายถึงโปร่งใส คุณธรรม ส่วน Harmonization คือทำงานสอดประสาน Efficiency คือล้ำเลิศประสิทธิภาพ และ Customer Focus คือมุ่งเน้นลูกค้า",0],["mea14","mea","ค่านิยม “N – New Ideas” ของ กฟน. ตรงกับพฤติกรรมใดมากที่สุด",["เสนอวิธีทำงานใหม่ที่ลดขั้นตอนและทดลองใช้อย่างเป็นระบบ","รอคำสั่งจากหัวหน้าก่อนเริ่มงานทุกครั้ง","ใช้เครื่องมือรุ่นใหม่ล่าสุดเสมอแม้ไม่จำเป็น","ทำงานตามขั้นตอนเดิมทุกครั้งเพื่อไม่ให้ผิดพลาด"],0,"New Ideas (สรรสร้างสิ่งใหม่) คือการคิดและลงมือปรับปรุงงานให้ดีขึ้นอย่างมีเหตุผล การซื้อของใหม่โดยไม่มีเหตุผลไม่ใช่นวัตกรรม",0],["mea15","mea","กฎหมายที่จัดตั้ง กฟน. คือข้อใด",["พระราชบัญญัติการไฟฟ้าฝ่ายผลิตแห่งประเทศไทย พ.ศ. 2511","พระราชบัญญัติการไฟฟ้าส่วนภูมิภาค พ.ศ. 2503","พระราชบัญญัติการประกอบกิจการพลังงาน พ.ศ. 2550","พระราชบัญญัติการไฟฟ้านครหลวง พ.ศ. 2501"],3,"กฟน. ตั้งขึ้นตาม พ.ร.บ.การไฟฟ้านครหลวง พ.ศ. 2501 (แก้ไขเพิ่มเติมปี 2530 และ 2535) ตัวเลือกอื่นเป็นกฎหมายของ กฟภ. กฟผ. และ กกพ. ตามลำดับ",0],["mea16","mea","หน่วยงานใดมีหน้าที่ผลิตไฟฟ้าและดูแลระบบส่งไฟฟ้าแรงสูงหลักของประเทศ",["การไฟฟ้าส่วนภูมิภาค (กฟภ.)","การไฟฟ้าฝ่ายผลิตแห่งประเทศไทย (กฟผ.)","สำนักงานคณะกรรมการกำกับกิจการพลังงาน (สำนักงาน กกพ.)","การไฟฟ้านครหลวง (กฟน.)"],1,"กฟผ. ผลิตและส่งไฟฟ้า กฟน. กับ กฟภ. รับไฟมาจำหน่ายให้ผู้ใช้ ส่วน กกพ. เป็นผู้กำกับดูแลกิจการพลังงาน",0],["mea17","mea","ข้อใด “ไม่ใช่” อำนาจหน้าที่ของ กฟน.",["ออกใบอนุญาตประกอบกิจการพลังงานให้ผู้ผลิตไฟฟ้าเอกชน","จัดตั้งบริษัทจำกัดเพื่อทำธุรกิจที่เกี่ยวเนื่องกับพลังงานไฟฟ้า","สำรวจและวางแผนงานขยายระบบไฟฟ้าในเขตท้องที่","จัดให้ได้มาและจำหน่ายพลังงานไฟฟ้า"],0,"การออกใบอนุญาตประกอบกิจการพลังงานเป็นอำนาจของคณะกรรมการกำกับกิจการพลังงาน (กกพ.) ตาม พ.ร.บ.การประกอบกิจการพลังงาน ส่วนข้ออื่นอยู่ในอำนาจหน้าที่ของ กฟน.",0],["mea18","mea","แอปพลิเคชันของ กฟน. สำหรับดูและชำระค่าไฟ แจ้งเหตุไฟฟ้าขัดข้อง และขอรับบริการออนไลน์ คือข้อใด",["ThaID","Bangkok Power+","MEA Smart Life","PEA Smart Plus"],2,"MEA Smart Life เป็นแอปของ กฟน. ส่วน PEA Smart Plus เป็นแอปของ กฟภ. และ ThaID เป็นแอปยืนยันตัวตนของกรมการปกครอง",0],["mea19","mea","ระบบจำหน่ายแรงสูง (สายป้อน) ที่ กฟน. ใช้จ่ายไฟในเขตเมือง ใช้แรงดันระดับใด",["69 kV และ 115 kV","22 kV และ 33 kV","230 kV และ 500 kV","12 kV และ 24 kV"],3,"กฟน. ใช้ 12 kV และ 24 kV ในระบบจำหน่าย และใช้ 69 kV กับ 115 kV เป็นระบบสายส่งย่อย ส่วน 22 kV และ 33 kV เป็นระบบจำหน่ายของ กฟภ. และ 230/500 kV เป็นระบบส่งของ กฟผ.",0],["mea20","mea","หมายเลขศูนย์บริการข้อมูล (Call Center) ของ กฟน. คือข้อใด",["1129","1155","1416","1130"],3,"กฟน. 1130 · กฟภ. 1129 · กฟผ. 1416 · ส่วน 1155 คือตำรวจท่องเที่ยว",0],["mea21","mea","โครงการใดของ กฟน. ช่วยปรับภูมิทัศน์เมืองและลดเหตุไฟฟ้าขัดข้องจากสิ่งกีดขวาง เช่น กิ่งไม้",["การขยายสายส่ง 500 kV ไปภาคเหนือ","การนำสายไฟฟ้าลงใต้ดิน","การสร้างเขื่อนผลิตไฟฟ้าพลังน้ำ","การสร้างโรงไฟฟ้าถ่านหินในเขตเมือง"],1,"กฟน. ทยอยนำสายไฟฟ้าลงดินในถนนสายหลัก ทำให้เมืองเป็นระเบียบและระบบมั่นคงขึ้น ส่วนการผลิตไฟและสายส่ง 500 kV เป็นงานของ กฟผ.",0],["apt1","apt","จงหาจำนวนถัดไป: 2, 6, 12, 20, 30, …",["42","36","44","40"],0,"ผลต่างเพิ่มทีละ 2 คือ +4, +6, +8, +10 ตัวถัดไปจึง +12 ได้ 42 (หรือมองเป็น n×(n+1): 1×2, 2×3, … 6×7)",0],["apt2","apt","จงหาจำนวนถัดไป: 3, 5, 9, 17, 33, …",["49","57","66","65"],3,"แต่ละตัว = ตัวก่อนหน้า × 2 − 1 ดังนั้น 33 × 2 − 1 = 65",0],["apt3","apt","จงหาจำนวนถัดไป: 2, 3, 5, 8, 12, 17, …",["23","22","24","21"],0,"ผลต่างเพิ่มทีละ 1 คือ +1, +2, +3, +4, +5 ตัวถัดไปจึง +6 ได้ 23",0],["apt4","apt","จงหาตัวอักษรถัดไป: A, C, F, J, O, …",["S","V","U","T"],2,"ตำแหน่งตัวอักษรคือ 1, 3, 6, 10, 15 (ห่าง +2, +3, +4, +5) ถัดไป +6 = 21 คือ U",0],["apt5","apt","สินค้าราคาตั้ง 1,200 บาท ลด 15% แล้วลดอีก 10% จากราคาที่ลดแล้ว ต้องจ่ายกี่บาท",["918","930","900","960"],0,"1,200 × 0.85 = 1,020 แล้ว 1,020 × 0.90 = 918 บาท ระวังอย่าเอา 15% + 10% = 25% มาลดครั้งเดียว (จะได้ 900 ซึ่งผิด)",0],["apt6","apt","ช่าง A ทำงานชิ้นหนึ่งเสร็จใน 6 วัน ช่าง B ทำเสร็จใน 3 วัน ถ้าทำพร้อมกันจะเสร็จในกี่วัน",["1.5 วัน","3 วัน","2 วัน","4.5 วัน"],2,"ต่อวัน A ทำได้ 1/6 งาน B ทำได้ 1/3 งาน รวม 1/6 + 2/6 = 1/2 งานต่อวัน จึงใช้ 2 วัน",0],["apt7","apt","รถยนต์ขาไปวิ่งด้วยความเร็ว 60 กม./ชม. ระยะทาง 120 กม. ขากลับใช้ความเร็ว 40 กม./ชม. ความเร็วเฉลี่ยตลอดการเดินทางเป็นเท่าใด",["45 กม./ชม.","50 กม./ชม.","52 กม./ชม.","48 กม./ชม."],3,"ระยะทางรวม 240 กม. เวลาขาไป 2 ชม. ขากลับ 3 ชม. รวม 5 ชม. ความเร็วเฉลี่ย = 240 ÷ 5 = 48 กม./ชม. (ไม่ใช่เอา 60 กับ 40 มาเฉลี่ยตรงๆ)",0],["apt8","apt","พ่ออายุมากกว่าลูก 28 ปี อีก 4 ปีข้างหน้าพ่อจะมีอายุเป็น 3 เท่าของลูก ปัจจุบันลูกอายุกี่ปี",["14 ปี","12 ปี","8 ปี","10 ปี"],3,"ให้ลูกอายุ x พ่อ = x + 28 → (x + 28 + 4) = 3(x + 4) → x + 32 = 3x + 12 → x = 10",0],["apt9","apt","คะแนนสอบของพนักงาน 5 คนเฉลี่ย 72 คะแนน เมื่อรวมคนที่ 6 แล้วค่าเฉลี่ยเป็น 75 คะแนน คนที่ 6 ได้กี่คะแนน",["78","93","90","85"],2,"ผลรวมเดิม 5 × 72 = 360 ผลรวมใหม่ 6 × 75 = 450 คนที่ 6 ได้ 450 − 360 = 90",0],["apt10","apt","ห.ร.ม. ของ 48, 72 และ 120 คือข้อใด",["48","12","24","36"],2,"48 = 2⁴×3, 72 = 2³×3², 120 = 2³×3×5 ตัวร่วมที่น้อยที่สุดของแต่ละตัวประกอบคือ 2³×3 = 24",0],["apt11","apt","ถ้า A : B = 2 : 3 และ B : C = 4 : 5 แล้ว A : B : C เท่ากับข้อใด",["2 : 3 : 5","8 : 12 : 10","8 : 12 : 15","6 : 9 : 10"],2,"ทำให้ B เท่ากันโดยใช้ 12 (ค.ร.น. ของ 3 และ 4): A : B = 8 : 12 และ B : C = 12 : 15 จึงได้ 8 : 12 : 15",0],["apt12","apt","ฝากเงิน 20,000 บาท ดอกเบี้ยแบบเชิงเดียว 5% ต่อปี ครบ 3 ปีได้ดอกเบี้ยกี่บาท",["2,000","3,000","3,500","3,152.50"],1,"ดอกเบี้ยเชิงเดียว = เงินต้น × อัตรา × เวลา = 20,000 × 0.05 × 3 = 3,000 บาท (3,152.50 เป็นดอกเบี้ยทบต้น)",0],["apt13","apt","สี่เหลี่ยมผืนผ้ามีความยาวเป็น 2 เท่าของความกว้าง และมีเส้นรอบรูป 36 เมตร พื้นที่เท่ากับกี่ตารางเมตร",["81","54","72","64"],2,"ให้กว้าง w ยาว 2w เส้นรอบรูป 2(w + 2w) = 6w = 36 → w = 6, ยาว 12 พื้นที่ = 6 × 12 = 72",0],["apt14","apt","ถ้า 3x − 7 = 2x + 5 แล้ว x² มีค่าเท่าใด",["144","121","169","100"],0,"ย้ายข้าง 3x − 2x = 5 + 7 → x = 12 ดังนั้น x² = 144",0],["apt15","apt","ข้อมูล: “ทุกคนที่ผ่านการอบรมความปลอดภัยจะได้รับบัตรผ่านเข้าพื้นที่” และ “สมชายไม่ได้รับบัตรผ่าน” ข้อสรุปใดถูกต้อง",["สรุปอะไรเกี่ยวกับสมชายไม่ได้เลย","สมชายไม่ได้ผ่านการอบรมความปลอดภัย","สมชายผ่านการอบรมแต่ทำบัตรหาย","สมชายไม่ใช่พนักงานของหน่วยงาน"],1,"ถ้า “ผ่านอบรม → ได้บัตร” เป็นจริง แล้ว “ไม่ได้บัตร” ย่อมสรุปได้ว่า “ไม่ได้ผ่านอบรม” (หลักแย้งสลับที่) ข้ออื่นเป็นการเดาเกินข้อมูล",0],["apt16","apt","ข้อมูล: “ช่างบางคนเป็นวิศวกร” และ “วิศวกรทุกคนจบปริญญาตรี” ข้อสรุปใดถูกต้องแน่นอน",["ช่างบางคนจบปริญญาตรี","ไม่มีช่างคนใดจบปริญญาตรี","ทุกคนที่จบปริญญาตรีเป็นช่าง","ช่างทุกคนจบปริญญาตรี"],0,"ช่างกลุ่มที่เป็นวิศวกรต้องจบปริญญาตรี จึงสรุปได้ว่ามีช่างอย่างน้อยบางคนจบปริญญาตรี แต่สรุปถึงช่างทุกคนไม่ได้",0],["apt17","apt","คน 5 คน A B C D E ยืนเรียงแถวจากซ้ายไปขวา C อยู่ซ้ายสุด E ยืนติดกับ C, D ยืนติดกับ E, A ยืนติดกับ D และ B อยู่ขวาสุด ใครยืนตรงกลาง",["A","B","D","E"],2,"เรียงได้แบบเดียวคือ C – E – D – A – B ตำแหน่งที่ 3 (ตรงกลาง) คือ D",0],["apt18","apt","ถ้า MEA เขียนเป็นรหัสได้ NFB แล้ว BTS จะเขียนเป็นรหัสใด",["CUT","DUT","ASR","CVT"],0,"รหัสคือเลื่อนตัวอักษรไปข้างหน้า 1 ตำแหน่ง (M→N, E→F, A→B) ดังนั้น B→C, T→U, S→T ได้ CUT",0],["apt19","apt","เดินไปทางทิศเหนือ 4 กม. แล้วเลี้ยวขวาเดินต่ออีก 3 กม. ขณะนี้อยู่ห่างจากจุดเริ่มต้นเป็นเส้นตรงกี่ กม.",["7 กม.","6 กม.","4 กม.","5 กม."],3,"เลี้ยวขวาจากทิศเหนือคือไปทางทิศตะวันออก เกิดสามเหลี่ยมมุมฉากด้าน 3 และ 4 ระยะห่าง = √(3² + 4²) = 5 กม.",0],["apt20","apt","เวลา 3:30 น. เข็มชั่วโมงกับเข็มนาทีทำมุมกันกี่องศา (มุมที่เล็กกว่า)",["105°","90°","75°","60°"],2,"เข็มนาทีอยู่ที่ 180° เข็มชั่วโมงเดินชั่วโมงละ 30° และครึ่งชั่วโมงอีก 15° จึงอยู่ที่ 3×30 + 15 = 105° มุมระหว่างเข็ม = 180 − 105 = 75°",0],["apt21","apt","ทอยลูกเต๋า 2 ลูกพร้อมกัน ความน่าจะเป็นที่ผลรวมแต้มเท่ากับ 7 คือเท่าใด",["1/12","1/6","7/36","5/36"],1,"ผลรวม 7 เกิดได้ 6 แบบ (1-6, 2-5, 3-4, 4-3, 5-2, 6-1) จากทั้งหมด 36 แบบ = 6/36 = 1/6",0],["apt22","apt","ฟิวส์ : กระแสเกิน  เปรียบได้กับ  ล่อฟ้า : ?",["แรงดันเกิน","กระแสรั่ว","กำลังไฟฟ้าสูญเสีย","ความถี่ต่ำ"],0,"ฟิวส์ป้องกันกระแสเกิน ส่วนล่อฟ้า (Lightning Arrester) ป้องกันแรงดันเกินจากฟ้าผ่าหรือการสวิตชิ่ง",0],["apt23","apt","โวลต์มิเตอร์ : แรงดันไฟฟ้า  เปรียบได้กับ  เมกะโอห์มมิเตอร์ (Megger) : ?",["กำลังไฟฟ้า","กระแสไฟฟ้า","ความถี่","ความต้านทานฉนวน"],3,"เมกะโอห์มมิเตอร์ใช้วัดความต้านทานของฉนวนในหน่วยเมกะโอห์ม เพื่อตรวจสภาพฉนวนของสายและเครื่องจักร",0],["apt24","apt","หน่วยไฟฟ้าที่ใช้ เดือน มี.ค. 360 หน่วย และ เม.ย. 420 หน่วย เดือน เม.ย. ใช้เพิ่มขึ้นจากเดือน มี.ค. ประมาณกี่เปอร์เซ็นต์",["14.3%","20%","16.7%","60%"],2,"เพิ่มขึ้น 420 − 360 = 60 หน่วย คิดเป็น 60 ÷ 360 × 100 ≈ 16.7% (ต้องหารด้วยค่าเดิม ไม่ใช่ค่าใหม่ ถ้าหาร 420 จะได้ 14.3% ซึ่งผิด)",0],["apt25","apt","“การบำรุงรักษาเชิงป้องกันช่วยลดเหตุขัดข้องที่ไม่คาดคิด แต่ถ้าทำถี่เกินความจำเป็น ค่าใช้จ่ายรวมอาจสูงกว่าการซ่อมเมื่อเสีย” ข้อใดสรุปได้ถูกต้องที่สุด",["การบำรุงรักษาเชิงป้องกันทำให้ไม่มีเหตุขัดข้องเลย","การซ่อมเมื่อเสียถูกกว่าการบำรุงรักษาเชิงป้องกันเสมอ","ความถี่ของการบำรุงรักษาเชิงป้องกันต้องเหมาะสมจึงจะคุ้มค่า","ไม่ควรทำการบำรุงรักษาเชิงป้องกัน"],2,"ข้อความบอกทั้งข้อดีและข้อจำกัด ใจความจึงอยู่ที่ “ต้องทำในความถี่ที่พอดี” ข้ออื่นสรุปเกินหรือขัดกับข้อความ",0],["apt26","apt","“ในเมืองใหญ่ ความต้องการไฟฟ้าสูงสุดมักเกิดช่วงบ่ายถึงค่ำของฤดูร้อน เพราะเครื่องปรับอากาศทำงานหนัก จึงมีการรณรงค์ให้ตั้งอุณหภูมิที่ 26 องศาเซลเซียส” ข้อใดตีความได้ถูกต้อง",["ฤดูหนาวไม่มีการใช้ไฟฟ้าในเมืองใหญ่","ชนบทใช้ไฟฟ้ามากกว่าเมืองใหญ่ในฤดูร้อน","การรณรงค์มุ่งลดความต้องการไฟฟ้าในช่วงที่ใช้สูงสุด","การตั้ง 26 องศาทำให้เครื่องปรับอากาศไม่ใช้ไฟฟ้า"],2,"ข้อความเชื่อมการใช้แอร์กับช่วงพีค แล้วตามด้วยการรณรงค์ ความหมายจึงเป็นการลดความต้องการไฟฟ้าช่วงพีค ข้ออื่นไม่มีในข้อความ",0],["sjt1","sjt","ลูกค้าโทรร้องเรียนตอนดึกว่าไฟดับมานาน น้ำเสียงไม่พอใจมาก คุณควรทำอย่างไร",["รับปากว่าไฟจะมาภายใน 10 นาทีเพื่อให้ลูกค้าใจเย็นลง","รับฟัง ขออภัยในความไม่สะดวก ตรวจสอบข้อมูล แจ้งเวลาที่คาดว่าจะแก้ไขได้ และส่งต่อทีมที่รับผิดชอบ","อธิบายว่าไฟดับไม่ใช่ความผิดของคุณ ให้ลูกค้ารอไปก่อน","แจ้งว่าเป็นเวลานอกทำการ ให้โทรกลับมาใหม่ในวันรุ่งขึ้น"],1,"ข้อนี้ตรงกับ Customer Focus คือรับฟัง แก้ปัญหา และให้ข้อมูลที่เป็นจริง การให้สัญญาที่ทำไม่ได้หรือปัดความรับผิดชอบทำให้ความเชื่อมั่นลดลง",0],["sjt2","sjt","คุณเห็นเพื่อนร่วมงานนำวัสดุของหน่วยงานกลับไปใช้ที่บ้านเป็นประจำ คุณควรทำอย่างไร",["ไม่ยุ่งเพราะไม่ใช่เรื่องของตน","ขอแบ่งวัสดุไปใช้บ้างเพราะคนอื่นก็ทำ","ถ่ายรูปแล้วโพสต์ลงโซเชียลมีเดียเพื่อประจาน","ตักเตือนอย่างสุภาพให้นำคืน หากยังทำต่อจึงรายงานผู้บังคับบัญชาตามขั้นตอน"],3,"ตรงกับค่านิยม Governance (โปร่งใส คุณธรรม) คือไม่เพิกเฉยต่อการใช้ทรัพย์สินองค์กรผิดวัตถุประสงค์ และจัดการผ่านช่องทางที่ถูกต้อง ไม่ใช่การประจาน",0],["sjt3","sjt","คุณได้รับงานด่วนสองงานพร้อมกันจากหัวหน้าสองคน ทำให้ทันทั้งสองงานไม่ได้ คุณควรทำอย่างไร",["ปฏิเสธทั้งสองงานเพราะงานล้นมือ","ทำทั้งสองงานพร้อมกันแบบเร่งรีบโดยไม่ตรวจทาน","แจ้งภาระงานให้หัวหน้าทั้งสองทราบ และขอให้ช่วยกำหนดลำดับความสำคัญ","เลือกทำงานที่ตัวเองถนัดก่อน"],2,"การสื่อสารปัญหาตั้งแต่ต้นและให้ผู้มีอำนาจตัดสินลำดับความสำคัญ ช่วยให้งานที่สำคัญกว่าเสร็จก่อนโดยไม่ลดคุณภาพ",0],["sjt4","sjt","องค์กรนำระบบบันทึกงานซ่อมบำรุงแบบดิจิทัลมาใช้แทนกระดาษ แต่คุณยังไม่คล่อง คุณควรทำอย่างไร",["ร้องเรียนว่าระบบใหม่ใช้ยากและไม่ควรนำมาใช้","ใช้แบบฟอร์มกระดาษต่อไปเพราะคุ้นเคยกว่า","ศึกษาคู่มือหรือเข้าอบรม ถามผู้ที่ใช้เป็น และลองใช้กับงานจริง","ให้เพื่อนร่วมงานบันทึกแทนทุกครั้ง"],2,"ตรงกับ Agility (ปรับเปลี่ยนทันการณ์) คือเปิดรับการเปลี่ยนแปลงและพัฒนาทักษะตัวเองให้ทันระบบงานใหม่",0],["sjt5","sjt","สมาชิกในทีมสองคนเห็นไม่ตรงกันเรื่องวิธีแก้ปัญหาอุปกรณ์ จนงานหยุดชะงัก ในฐานะหัวหน้าทีม ควรทำอย่างไร",["ให้ทั้งสองฝ่ายเสนอเหตุผลและข้อมูล แล้วตัดสินโดยยึดความปลอดภัยและเป้าหมายร่วม","แยกให้แต่ละคนทำตามวิธีของตัวเองคนละครึ่งงาน","ปล่อยให้ทั้งสองคนตกลงกันเอง","เลือกวิธีของคนที่อาวุโสกว่าทันที"],0,"ตรงกับ Harmonization (ทำงานสอดประสาน) คือเปิดพื้นที่ให้ทุกฝ่าย แล้วตัดสินบนข้อมูลและเป้าหมายร่วม ไม่ใช่ตามอาวุโสหรือปล่อยทิ้งไว้",0],["sjt6","sjt","ระหว่างตรวจด้วยกล้องถ่ายภาพความร้อน คุณพบหัวต่อสายร้อนผิดปกติ แต่อีก 10 นาทีจะหมดกะ คุณควรทำอย่างไร",["รีบขันหัวต่อเองคนเดียวโดยไม่ปลดไฟเพื่อให้เสร็จก่อนหมดกะ","ไม่ต้องบันทึกเพราะอุปกรณ์ยังใช้งานได้อยู่","บันทึกผล แจ้งผู้รับผิดชอบและกะถัดไปทันที พร้อมประเมินว่าต้องแก้ไขเร่งด่วนหรือไม่","ทิ้งไว้ก่อนแล้วค่อยรายงานในวันทำงานถัดไป"],2,"จุดร้อนผิดปกติอาจลุกลามเป็นอุบัติเหตุ ต้องส่งต่อข้อมูลทันที การทำงานกับจุดที่มีไฟโดยไม่ปลดไฟเป็นการละเมิดขั้นตอนความปลอดภัย",0],["sjt7","sjt","คุณคิดวิธีปรับขั้นตอนตรวจเช็กอุปกรณ์ที่น่าจะลดเวลาได้ราว 20% ควรทำอย่างไรต่อ",["เก็บไว้ไม่บอกใครเพราะกลัวไม่ได้รับการยอมรับ","รอให้ผู้บริหารเป็นคนคิดเรื่องนี้เอง","เปลี่ยนวิธีทำงานเองทันทีโดยไม่ต้องแจ้งใคร","จัดทำข้อเสนอพร้อมข้อมูลประกอบ เสนอหัวหน้า และขอทดลองนำร่องก่อนใช้จริง"],3,"ตรงกับ New Ideas และการมุ่งผลสัมฤทธิ์ ความคิดใหม่ควรพิสูจน์ด้วยข้อมูลและการนำร่อง ไม่ใช่เปลี่ยนเองโดยไม่ผ่านระบบ",0],["sjt8","sjt","พื้นที่หนึ่งเกิดไฟดับซ้ำแทบทุกเดือน และทุกครั้งทีมแก้ไขได้ภายในวันเดียว แนวทางใดเหมาะสมที่สุด",["ไม่ต้องทำอะไรเพิ่มเพราะแก้ไขได้ทุกครั้ง","เพิ่มขนาดฟิวส์ให้ใหญ่ขึ้นเพื่อไม่ให้ขาดง่าย","วิเคราะห์ข้อมูลเหตุขัดข้องย้อนหลังเพื่อหาสาเหตุราก (Root Cause) แล้วแก้ที่ต้นเหตุ","ซ้อมให้ทีมแก้ไขได้เร็วขึ้นในครั้งต่อไป"],2,"ทักษะการแก้ปัญหาเชิงระบบต้องหาสาเหตุที่แท้จริง การเพิ่มขนาดฟิวส์เกินพิกัดยังทำให้อุปกรณ์เสียหายรุนแรงขึ้นด้วย",0],["sjt9","sjt","คุณต้องนำเสนอสถิติไฟฟ้าขัดข้องให้ผู้บริหารที่ไม่มีพื้นฐานด้านเทคนิค วิธีใดเหมาะสมที่สุด",["ใช้ศัพท์เทคนิคให้มากที่สุดเพื่อความน่าเชื่อถือ","แสดงข้อมูลดิบทั้งหมดในตารางยาวให้ผู้บริหารพิจารณาเอง","ส่งรายงานฉบับเต็มให้อ่านเองโดยไม่ต้องนำเสนอ","สรุปประเด็นหลัก ผลกระทบ และข้อเสนอเป็นภาษาเข้าใจง่าย พร้อมกราฟประกอบ"],3,"การสื่อสารที่ดีต้องปรับให้เหมาะกับผู้ฟัง ผู้บริหารต้องการข้อสรุปและสิ่งที่ต้องตัดสินใจ มากกว่ารายละเอียดเชิงเทคนิค",0],["sjt10","sjt","งบซ่อมบำรุงเหลือพอสำหรับหม้อแปลงเพียง 1 ลูกจาก 3 ลูกที่เริ่มเสื่อม ควรใช้หลักใดในการเลือก",["เลือกลูกที่ราคาซื้อแพงที่สุด","ประเมินความเสี่ยงจากผลตรวจสภาพ คือโอกาสชำรุดคูณผลกระทบ เช่น จำนวนผู้ใช้ไฟที่ได้รับผลกระทบ","จับสลากเพื่อความยุติธรรม","เลือกลูกที่อยู่ใกล้สำนักงานที่สุดเพื่อความสะดวก"],1,"การตัดสินใจบนข้อมูล (Data-driven) ใช้ความเสี่ยง = โอกาสเกิด × ผลกระทบ เพื่อให้เงินที่มีจำกัดลดความเสียหายได้มากที่สุด",0],["sjt11","sjt","งานที่ได้รับมอบหมายมีปัญหาจนอาจส่งไม่ทันกำหนด คุณควรทำอย่างไร",["อธิบายว่าเป็นความผิดของเพื่อนร่วมงาน","ส่งงานไม่ครบโดยไม่แจ้งรายละเอียด","แจ้งหัวหน้าล่วงหน้า พร้อมสาเหตุ แนวทางแก้ไข และกำหนดเวลาใหม่ที่ทำได้จริง","รอจนถึงวันกำหนดส่งแล้วค่อยแจ้ง"],2,"การแจ้งล่วงหน้าพร้อมทางแก้แสดงถึงความรับผิดชอบและการมุ่งผลสัมฤทธิ์ ทำให้หัวหน้ายังวางแผนรับมือได้ทัน",0],["sjt12","sjt","ผู้สูงอายุมาติดต่อขอบริการที่สำนักงาน แต่ไม่ถนัดใช้แอปพลิเคชัน คุณควรทำอย่างไร",["ให้รอจนกว่าจะมีญาติมาช่วย","บอกให้กลับไปทำผ่านแอปเองที่บ้าน","อธิบายอย่างใจเย็นและช่วยดำเนินการที่เคาน์เตอร์ หรือแนะนำช่องทางที่สะดวกกับผู้ติดต่อ","ส่งเอกสารคู่มือให้แล้วกลับไปทำงานต่อ"],2,"Customer Focus คือเข้าใจข้อจำกัดของผู้รับบริการแต่ละคน และหาวิธีให้เขาได้รับบริการจริง",0],["sjt13","sjt","หัวหน้าสั่งให้รีบซ่อมตู้ควบคุมด่วน และบอกให้ข้ามขั้นตอนตรวจสอบว่าไม่มีแรงดันเพื่อประหยัดเวลา คุณควรทำอย่างไร",["ทำตามขั้นตอนความปลอดภัยให้ครบ และอธิบายเหตุผลกับหัวหน้าอย่างสุภาพ","ให้ช่างฝึกหัดไปซ่อมแทน","ทำตามคำสั่งเพราะหัวหน้าเป็นผู้รับผิดชอบ","ปฏิเสธการทำงานทั้งหมดและกลับบ้าน"],0,"การทดสอบว่าไม่มีแรงดันก่อนทำงานเป็นขั้นตอนที่ช่วยชีวิต ต้องไม่ข้ามไม่ว่าจะเร่งแค่ไหน และควรสื่อสารเหตุผลอย่างสร้างสรรค์",0],["sjt14","sjt","ค่านิยม “E – Efficiency (ล้ำเลิศประสิทธิภาพ)” ตรงกับพฤติกรรมใดมากที่สุด",["ปรับปรุงกระบวนงานให้ลดความสูญเสีย และใช้ทรัพยากรอย่างคุ้มค่า","ทำงานคนเดียวเพื่อไม่ต้องรอคนอื่น","ทำงานล่วงเวลาให้มากที่สุดเท่าที่ทำได้","เลือกทำเฉพาะงานที่เห็นผลเร็ว"],0,"ประสิทธิภาพคือได้ผลลัพธ์ที่ดีโดยใช้ทรัพยากรน้อยที่สุด ไม่ใช่การทำงานหนักขึ้นหรือข้ามการทำงานร่วมกับผู้อื่น",0],["sjt15","sjt","ข้อใด “ไม่ใช่” สมรรถนะหลัก (Core Competency) ของ กฟน. ตามที่ระบุในคู่มือเตรียมสอบ",["การทำงานเป็นทีม (Teamwork)","ความเชี่ยวชาญด้านการขายเชิงรุก","ความเข้าใจองค์กรและระบบงาน","การมุ่งผลสัมฤทธิ์ (Achievement Orientation)"],1,"สมรรถนะหลักที่ระบุคือ การมุ่งผลสัมฤทธิ์ ความเข้าใจองค์กรและระบบงาน และการทำงานเป็นทีม",0],["digi1","digi","ข้อใด “ไม่ใช่” องค์ประกอบหลักของทักษะการรู้ดิจิทัล (Digital Literacy) ตามกรอบที่ใช้กันทั่วไป",["จดจำ (Memorize)","เข้าใจ (Understand)","ใช้ (Use)","สร้าง (Create)"],0,"กรอบที่นิยมใช้มี 4 ด้าน คือ ใช้ (Use) เข้าใจ (Understand) สร้าง (Create) และเข้าถึง (Access)",0],["digi2","digi","คุณได้รับอีเมลแจ้งว่าบัญชีจะถูกระงับ ให้คลิกลิงก์เพื่อยืนยันรหัสผ่านภายใน 1 ชั่วโมง ควรทำอย่างไร",["ไม่คลิกลิงก์ ตรวจสอบผู้ส่ง และแจ้งฝ่ายเทคโนโลยีสารสนเทศ","ตอบกลับอีเมลพร้อมแนบรหัสผ่าน","คลิกลิงก์แล้วกรอกรหัสผ่านทันทีเพื่อไม่ให้บัญชีถูกระงับ","ส่งต่ออีเมลให้เพื่อนร่วมงานช่วยตรวจสอบโดยคลิกลิงก์"],0,"ลักษณะเร่งรัดและขอรหัสผ่านเป็นสัญญาณของฟิชชิง (Phishing) ห้ามกรอกข้อมูล และควรแจ้งฝ่ายไอทีเพื่อเตือนคนอื่นด้วย",0],["digi3","digi","รหัสผ่านข้อใดปลอดภัยที่สุด",["Fan!Ray7-blue#Tower","12345678","Password@1","mea2568"],0,"รหัสผ่านที่ดีควรยาว (12 ตัวขึ้นไป) ผสมตัวพิมพ์ใหญ่-เล็ก ตัวเลข และสัญลักษณ์ ไม่ใช่คำหรือรูปแบบที่เดาง่าย และไม่ใช้ซ้ำกับบัญชีอื่น",0],["digi4","digi","การยืนยันตัวตนแบบหลายปัจจัย (MFA หรือ 2FA) หมายถึงข้อใด",["ใช้รหัสผ่านสองชุดที่ยาวขึ้น","ยืนยันตัวตนด้วยหลักฐานมากกว่าหนึ่งประเภท เช่น รหัสผ่านร่วมกับรหัส OTP ในโทรศัพท์","ให้ผู้ใช้สองคนใช้บัญชีเดียวกัน","เปลี่ยนรหัสผ่านทุกสองวัน"],1,"MFA ใช้ปัจจัยต่างชนิดกัน เช่น สิ่งที่รู้ (รหัสผ่าน) สิ่งที่มี (โทรศัพท์/OTP) และสิ่งที่เป็น (ลายนิ้วมือ) ทำให้ขโมยบัญชียากขึ้นมาก",0],["digi5","digi","การใช้ซอฟต์แวร์ผ่านอินเทอร์เน็ตแบบสมัครสมาชิก เช่น Microsoft 365 หรือ Google Workspace เป็นบริการคลาวด์ประเภทใด",["PaaS (Platform as a Service)","On-premise","SaaS (Software as a Service)","IaaS (Infrastructure as a Service)"],2,"SaaS คือเช่าใช้ซอฟต์แวร์สำเร็จรูป IaaS คือเช่าโครงสร้างพื้นฐาน เช่น เซิร์ฟเวอร์ PaaS คือเช่าแพลตฟอร์มสำหรับพัฒนาแอป ส่วน On-premise คือติดตั้งในองค์กรเอง",0],["digi6","digi","อุปกรณ์ที่เชื่อมต่ออินเทอร์เน็ตแล้วส่งข้อมูลระหว่างกันได้เอง เช่น มิเตอร์อัจฉริยะ หรือเซนเซอร์วัดอุณหภูมิหม้อแปลง เรียกว่าอะไร",["Augmented Reality (AR)","Blockchain","Internet of Things (IoT)","Virtual Reality (VR)"],2,"IoT คือการเชื่อมสิ่งของเข้ากับอินเทอร์เน็ตเพื่อเก็บและส่งข้อมูล ใช้มากในการติดตามสภาพอุปกรณ์ไฟฟ้า",0],["digi7","digi","Smart Grid หมายถึงข้อใด",["ระบบไฟฟ้าที่ไม่ต้องมีหม้อแปลง","สายไฟฟ้าชนิดใหม่ที่ไม่มีความต้านทาน","โรงไฟฟ้าขนาดใหญ่ที่ใช้พลังงานแสงอาทิตย์อย่างเดียว","โครงข่ายไฟฟ้าที่ใช้เทคโนโลยีสารสนเทศและการสื่อสารแบบสองทาง เพื่อตรวจวัดและควบคุมระบบอย่างอัตโนมัติ"],3,"Smart Grid นำ ICT มาใช้กับระบบไฟฟ้า ทำให้รู้สถานะระบบแบบเรียลไทม์ แยกจุดเสียได้เร็ว และรองรับพลังงานหมุนเวียนกับยานยนต์ไฟฟ้า",0],["digi8","digi","มิเตอร์อัจฉริยะ (Smart Meter) ในระบบ AMI มีข้อดีเด่นที่สุดตามข้อใด",["ไม่ต้องใช้ไฟฟ้าในการทำงาน","ป้องกันฟ้าผ่าได้","อ่านค่าหน่วยไฟฟ้าระยะไกลอัตโนมัติ และสื่อสารข้อมูลได้สองทาง","ทำให้ค่าไฟฟ้าลดลงครึ่งหนึ่งทันที"],2,"AMI (Advanced Metering Infrastructure) ช่วยให้อ่านหน่วยได้โดยไม่ต้องจดที่บ้าน รู้เหตุไฟดับได้เร็ว และให้ข้อมูลการใช้ไฟแก่ผู้ใช้",0],["digi9","digi","ตาม พ.ร.บ.คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 (PDPA) ข้อใดจัดเป็น “ข้อมูลส่วนบุคคลที่อ่อนไหว”",["อีเมลที่ทำงาน","ชื่อ-นามสกุล","เลขที่ผู้ใช้ไฟฟ้า","ข้อมูลสุขภาพ"],3,"ข้อมูลอ่อนไหว (มาตรา 26) เช่น สุขภาพ ศาสนา ความคิดเห็นทางการเมือง ประวัติอาชญากรรม ข้อมูลชีวภาพ ต้องได้รับความยินยอมโดยชัดแจ้งก่อนเก็บ ส่วนตัวเลือกอื่นเป็นข้อมูลส่วนบุคคลทั่วไป",0],["digi10","digi","มัลแวร์ที่เข้ารหัสไฟล์ในเครื่องแล้วเรียกค่าไถ่เพื่อแลกกับการถอดรหัส เรียกว่าอะไร",["Firewall","Adware","Spyware","Ransomware"],3,"Ransomware ล็อกไฟล์แล้วเรียกเงิน Spyware แอบเก็บข้อมูล Adware แสดงโฆษณา ส่วน Firewall เป็นระบบป้องกันเครือข่าย ไม่ใช่มัลแวร์",0],["digi11","digi","หลักการสำรองข้อมูลแบบ 3-2-1 หมายถึงข้อใด",["ใช้รหัสผ่าน 3 ชั้น 2 คนรู้รหัส และผู้ดูแล 1 คน","มีข้อมูล 3 ชุด เก็บในสื่อ 2 ประเภท และแยกไว้นอกสถานที่ 1 ชุด","สำรองข้อมูล 3 ครั้งต่อวัน ลงแฟลชไดรฟ์ 2 อัน และคอมพิวเตอร์ 1 เครื่อง","สำรองข้อมูลทุก 3 วัน เก็บไว้ 2 สัปดาห์ ลบทิ้งใน 1 เดือน"],1,"3-2-1 ช่วยกันข้อมูลหายจากทั้งอุปกรณ์เสีย การโจมตี และภัยพิบัติในสถานที่เดียวกัน",0],["digi12","digi","นวัตกรรมที่ค่อยๆ ปรับปรุงผลิตภัณฑ์หรือกระบวนการเดิมให้ดีขึ้นทีละน้อย เรียกว่าอะไร",["Open Innovation","Radical Innovation","Disruptive Innovation","Incremental Innovation"],3,"Incremental คือปรับปรุงต่อยอดของเดิม Disruptive/Radical คือสร้างสิ่งใหม่ที่เปลี่ยนตลาดหรือเทคโนโลยีเดิมอย่างสิ้นเชิง Open Innovation คือร่วมมือกับภายนอกในการสร้างนวัตกรรม",0],["digi13","digi","ลักษณะ 3V ของ Big Data ได้แก่ข้อใด",["Volume, Velocity, Variety","Virtual, Video, Voice","Value, Vision, Victory","Volume, Visibility, Version"],0,"Volume คือปริมาณมหาศาล Velocity คือความเร็วที่ข้อมูลเกิดและเปลี่ยน Variety คือความหลากหลายของรูปแบบข้อมูล",0],["digi14","digi","Machine Learning หมายถึงข้อใด",["การสำรองข้อมูลลงคลาวด์อัตโนมัติ","การเขียนโปรแกรมด้วยภาษาเครื่อง","การให้คอมพิวเตอร์เรียนรู้รูปแบบจากข้อมูล เพื่อทำนายหรือตัดสินใจโดยไม่ต้องเขียนกฎทุกข้อเอง","การซ่อมเครื่องจักรด้วยหุ่นยนต์"],2,"Machine Learning เป็นสาขาหนึ่งของ AI เช่น ใช้ข้อมูลการสั่นสะเทือนและอุณหภูมิเพื่อทำนายว่าอุปกรณ์ใกล้เสีย (Predictive Maintenance)",0],["digi15","digi","เมื่อเจอข่าวในโซเชียลมีเดียว่า “พรุ่งนี้ไฟดับทั้งกรุงเทพฯ 24 ชั่วโมง” ควรทำอย่างไร",["ซื้อเครื่องปั่นไฟทันที","ตรวจสอบแหล่งที่มา วันที่ และเทียบกับช่องทางทางการของหน่วยงานก่อนเชื่อหรือแชร์","แชร์ต่อทันทีเพื่อเตือนคนอื่น","เชื่อเพราะมีคนแชร์จำนวนมาก"],1,"การรู้เท่าทันสื่อ (Media/Information Literacy) คือการตรวจสอบแหล่งข้อมูลก่อนเชื่อและก่อนส่งต่อ",0],["digi16","digi","กฎหมายใดใช้ลงโทษการนำข้อมูลเท็จเข้าสู่ระบบคอมพิวเตอร์จนน่าจะเกิดความเสียหายต่อผู้อื่น",["พ.ร.บ.การไฟฟ้านครหลวง","พ.ร.บ.คุ้มครองผู้บริโภค","พ.ร.บ.ว่าด้วยการกระทำความผิดเกี่ยวกับคอมพิวเตอร์","พ.ร.บ.ลิขสิทธิ์"],2,"พ.ร.บ.คอมพิวเตอร์ครอบคลุมการเผยแพร่ข้อมูลเท็จ การเข้าระบบโดยไม่ได้รับอนุญาต และการรบกวนระบบคอมพิวเตอร์",0],["eng1","eng","The technician ______ repaired the transformer has ten years of experience.",["which","who","whose","whom"],1,"ข้างหน้าเป็นคน (the technician) และข้างหลังตามด้วยกริยา (repaired) ทันที จึงใช้ who ทำหน้าที่ประธานของอนุประโยค",0],["eng2","eng","This is the substation ______ the fault occurred last night.",["where","what","who","which"],0,"ข้างหน้าเป็นสถานที่ และข้างหลังเป็นประโยคสมบูรณ์ (the fault occurred) จึงใช้ where",0],["eng3","eng","The engineer ______ report you read yesterday works in our team.",["whose","whom","which","who"],0,"ตามด้วยคำนาม (report) และแสดงความเป็นเจ้าของ (รายงานของวิศวกร) จึงใช้ whose + คำนาม",0],["eng4","eng","If the breaker ______ earlier, the damage would have been much smaller.",["had tripped","tripped","trips","has tripped"],0,"เงื่อนไขแบบที่ 3 (สมมุติอดีตที่ไม่เกิดขึ้นจริง): If + had + V3, … would have + V3",0],["eng5","eng","All workers must wear insulated gloves ______ working on live equipment.",["although","unless","when","because of"],2,"when = เมื่อ/ขณะ ใช้กับ working ได้ ส่วน unless = เว้นแต่ (ความหมายกลับกัน) although = แม้ว่า และ because of ตามด้วยคำนาม",0],["eng6","eng","The maintenance report ______ to the manager yesterday.",["is submitting","has submitted","submitted","was submitted"],3,"รายงานถูกส่ง (ไม่ได้ส่งเอง) จึงเป็น passive และมี yesterday จึงเป็นอดีต: was + V3",0],["eng7","eng","Neither the cable nor the connectors ______ damaged.",["were","is","was","has"],0,"Neither … nor … กริยาผันตามประธานตัวที่อยู่ใกล้กว่า คือ the connectors (พหูพจน์) จึงใช้ were",0],["eng8","eng","We had the old meters ______ last month.",["to replace","replace","replacing","replaced"],3,"โครงสร้าง have/had + สิ่งของ + V3 หมายถึงให้คนอื่นทำบางอย่างให้กับสิ่งนั้น มิเตอร์ถูกเปลี่ยน จึงใช้ replaced",0],["eng9","eng","She is very interested ______ renewable energy.",["on","at","in","for"],2,"be interested in = สนใจใน",0],["eng10","eng","I look forward to ______ from you soon.",["be heard","hearing","hear","heard"],1,"look forward to ในที่นี้ to เป็นบุพบท ต้องตามด้วยคำนามหรือ V-ing",0],["eng11","eng","______ it was raining heavily, the crew continued the repair work.",["Although","Unless","Despite","Because"],0,"ความหมายขัดแย้งกัน (ฝนตกหนักแต่ยังทำงานต่อ) และตามด้วยประโยค จึงใช้ Although ส่วน Despite ต้องตามด้วยคำนามหรือ V-ing",0],["eng12","eng","Of all the motors tested, this one is the ______ efficient.",["much","very","most","more"],2,"เปรียบเทียบกับทั้งกลุ่ม (of all …) ใช้ขั้นสูงสุด the most + คุณศัพท์หลายพยางค์",0],["eng13","eng","By the time the fire brigade arrived, the fire ______ .",["had already been put out","has already put out","was already putting out","already puts out"],0,"เหตุการณ์ที่เสร็จก่อนอีกเหตุการณ์ในอดีตใช้ past perfect และไฟถูกดับ (passive) จึงเป็น had been put out",0],["eng14","eng","The ______ of the new control system took three weeks.",["install","installation","installed","installing"],1,"หลัง The และก่อน of ต้องใช้คำนาม คือ installation (การติดตั้ง)",0],["eng15","eng","The safety equipment must ______ before every shift.",["check","be checked","checking","checked"],1,"อุปกรณ์ถูกตรวจ จึงเป็น passive หลัง modal: must + be + V3",0],["eng16","eng","The meeting has been ______ because the manager is sick. Which word means “cancelled”?",["called on","carried out","looked after","called off"],3,"call off = ยกเลิก, call on = แวะเยี่ยม, carry out = ดำเนินการ, look after = ดูแล",0],["eng17","eng","“The outage was caused by a fallen tree.” The word “outage” is closest in meaning to ______.",["invoice","upgrade","power failure","overload"],2,"outage = การที่ไฟฟ้าดับหรือระบบหยุดจ่าย ใกล้เคียงกับ power failure",0],["eng18","eng","Read: “NOTICE – Planned power interruption on Sunday from 08:00 to 15:00 for cable replacement. Customers are advised to unplug sensitive equipment. For inquiries, call 1130.” Why will the power be interrupted?",["To install new meters","Because of a storm","To replace cables","To raise the electricity price"],2,"ประกาศระบุว่า for cable replacement คือเพื่อเปลี่ยนสายเคเบิล",0],["eng19","eng","Read: “NOTICE – Planned power interruption on Sunday from 08:00 to 15:00 for cable replacement. Customers are advised to unplug sensitive equipment.” How long will the interruption last?",["15 hours","5 hours","7 hours","8 hours"],2,"จาก 08:00 ถึง 15:00 เท่ากับ 7 ชั่วโมง",0],["eng20","eng","Read: “Customers are advised to unplug sensitive equipment before the interruption.” What should customers do?",["Call the office every hour","Turn on all appliances","Disconnect sensitive devices","Buy new equipment"],2,"unplug = ถอดปลั๊ก ความหมายเดียวกับ disconnect",0],["elec1","elec","หน่วยของความต้านทานไฟฟ้าคือข้อใด",["เฮนรี (H)","ซีเมนส์ (S)","ฟารัด (F)","โอห์ม (Ω)"],3,"ความต้านทานมีหน่วยโอห์ม ส่วนซีเมนส์เป็นหน่วยความนำ (ส่วนกลับของความต้านทาน) เฮนรีเป็นหน่วยความเหนี่ยวนำ และฟารัดเป็นหน่วยความจุ",0],["elec2","elec","กระแสไฟฟ้า 1 แอมแปร์ หมายถึงข้อใด",["กำลังไฟฟ้า 1 วัตต์ที่แรงดัน 1 โวลต์ในเวลา 1 ชั่วโมง","อิเล็กตรอน 1 ตัวเคลื่อนที่ผ่านตัวนำใน 1 วินาที","ประจุ 1 คูลอมบ์เคลื่อนที่ผ่านจุดหนึ่งในเวลา 1 วินาที","ประจุ 1 คูลอมบ์ได้รับพลังงาน 1 จูล"],2,"I = Q/t ดังนั้น 1 A = 1 C/s ส่วน “1 จูลต่อคูลอมบ์” คือนิยามของ 1 โวลต์",0],["elec3","elec","ตามกฎของโอห์ม ถ้าแรงดันคงที่ แต่ความต้านทานเพิ่มขึ้นเป็น 2 เท่า กระแสจะเป็นอย่างไร",["เท่าเดิม","เพิ่มขึ้น 2 เท่า","ลดลงเหลือ 1 ใน 4","ลดลงครึ่งหนึ่ง"],3,"I = V/R เมื่อ V คงที่ กระแสแปรผกผันกับความต้านทาน R เพิ่ม 2 เท่า กระแสจึงลดลงครึ่งหนึ่ง",0],["elec4","elec","กฎกระแสของเคอร์ชอฟฟ์ (KCL) กล่าวว่าอย่างไร",["กระแสแปรผันตรงกับแรงดัน","กำลังไฟฟ้าเท่ากับกระแสคูณแรงดัน","ผลรวมแรงดันรอบวงปิดเท่ากับศูนย์","ผลรวมของกระแสที่ไหลเข้าจุดต่อ (โนด) เท่ากับผลรวมของกระแสที่ไหลออก"],3,"KCL มาจากหลักอนุรักษ์ประจุ ส่วน “ผลรวมแรงดันรอบวงปิดเท่ากับศูนย์” คือกฎแรงดันของเคอร์ชอฟฟ์ (KVL)",0],["elec5","elec","ลวดตัวนำเส้นหนึ่ง ถ้าเพิ่มความยาวเป็น 2 เท่า และเพิ่มพื้นที่หน้าตัดเป็น 2 เท่า ความต้านทานจะเป็นอย่างไร",["เท่าเดิม","เพิ่มเป็น 4 เท่า","เพิ่มเป็น 2 เท่า","ลดลงครึ่งหนึ่ง"],0,"R = ρL/A เมื่อ L เพิ่ม 2 เท่าและ A เพิ่ม 2 เท่า ผลหารจึงเท่าเดิม",0],["elec6","elec","ลวดตัวนำยาวเท่าเดิม แต่เส้นผ่านศูนย์กลางลดลงเหลือครึ่งหนึ่ง ความต้านทานจะเปลี่ยนไปอย่างไร",["เพิ่มขึ้น 4 เท่า","ลดลงครึ่งหนึ่ง","เพิ่มขึ้น 2 เท่า","ลดลงเหลือ 1 ใน 4"],0,"พื้นที่หน้าตัด A = πd²/4 เมื่อ d ลดครึ่งหนึ่ง A เหลือ 1/4 และ R = ρL/A จึงเพิ่มขึ้น 4 เท่า",0],["elec7","elec","เมื่ออุณหภูมิสูงขึ้น ความต้านทานของตัวนำโลหะ เช่น ทองแดง จะเป็นอย่างไร",["คงที่เสมอ","กลายเป็นศูนย์","ลดลง","เพิ่มขึ้น"],3,"โลหะมีสัมประสิทธิ์อุณหภูมิของความต้านทานเป็นบวก ความร้อนทำให้อะตอมสั่นมากขึ้นและขัดขวางการเคลื่อนที่ของอิเล็กตรอน ส่วนสารกึ่งตัวนำมักมีความต้านทานลดลงเมื่อร้อนขึ้น",0],["elec8","elec","โลหะชนิดใดนำไฟฟ้าได้ดีที่สุด",["ทองแดง","อะลูมิเนียม","เงิน","ทองคำ"],2,"เรียงจากนำไฟฟ้าดีไปน้อย: เงิน > ทองแดง > ทองคำ > อะลูมิเนียม ทองแดงนิยมใช้ทำสายไฟเพราะนำไฟฟ้าดีและราคาถูกกว่าเงินมาก",0],["elec9","elec","ข้อใดเป็นสารกึ่งตัวนำ",["แก้ว","ทองแดง","ซิลิคอน","ยาง"],2,"ซิลิคอนและเจอร์เมเนียมเป็นสารกึ่งตัวนำที่ใช้ทำไดโอดและทรานซิสเตอร์ ทองแดงเป็นตัวนำ ส่วนยางและแก้วเป็นฉนวน",0],["elec10","elec","ระบบไฟฟ้ากระแสสลับของประเทศไทยมีความถี่เท่าใด",["25 Hz","50 Hz","60 Hz","100 Hz"],1,"ประเทศไทยใช้ 50 Hz เช่นเดียวกับยุโรปและประเทศส่วนใหญ่ในเอเชีย ส่วนสหรัฐอเมริกาใช้ 60 Hz",0],["elec11","elec","ไฟฟ้ากระแสสลับรูปไซน์มีค่า RMS 230 V ค่ายอด (Peak) ประมาณเท่าใด",["460 V","400 V","230 V","325 V"],3,"Vp = √2 × Vrms = 1.414 × 230 ≈ 325 V",0],["elec12","elec","ในวงจรที่มีตัวเหนี่ยวนำล้วน (Pure Inductive) กระแสกับแรงดันมีความสัมพันธ์ทางเฟสอย่างไร",["กระแสล้าหลังแรงดัน 90°","กระแสล้าหลังแรงดัน 180°","กระแสกับแรงดันเฟสเดียวกัน","กระแสนำหน้าแรงดัน 90°"],0,"จำว่า ELI the ICE man: ในตัวเหนี่ยวนำ (L) แรงดัน E นำกระแส I ส่วนในตัวเก็บประจุ (C) กระแส I นำแรงดัน E",0],["elec13","elec","เมื่อความถี่ของแหล่งจ่ายเพิ่มขึ้น ข้อใดถูกต้อง",["XL ลดลง แต่ XC เพิ่มขึ้น","XL และ XC ไม่ขึ้นกับความถี่","รีแอกแตนซ์เชิงเหนี่ยวนำ (XL) เพิ่มขึ้น แต่รีแอกแตนซ์เชิงความจุ (XC) ลดลง","XL และ XC เพิ่มขึ้นทั้งคู่"],2,"XL = 2πfL แปรผันตรงกับความถี่ ส่วน XC = 1/(2πfC) แปรผกผันกับความถี่",0],["elec14","elec","ตัวประกอบกำลัง (Power Factor) หมายถึงข้อใด",["อัตราส่วนกำลังรีแอกทีฟต่อกำลังจริง","อัตราส่วนกำลังไฟฟ้าจริง (W) ต่อกำลังไฟฟ้าปรากฏ (VA)","ผลคูณของแรงดันกับกระแส","อัตราส่วนแรงดันต่อกระแส"],1,"PF = P/S = cos θ โดย θ คือมุมระหว่างแรงดันกับกระแส ค่ายิ่งใกล้ 1 ยิ่งใช้กำลังไฟฟ้าได้คุ้มค่า",0],["elec15","elec","กำลังไฟฟ้ารีแอกทีฟ (Reactive Power) มีหน่วยเป็นอะไร",["Wh","W","VAR","VA"],2,"กำลังจริงมีหน่วยวัตต์ (W) กำลังปรากฏมีหน่วย VA กำลังรีแอกทีฟมีหน่วย VAR ส่วน Wh เป็นหน่วยพลังงาน",0],["elec16","elec","ค่าไฟฟ้า “1 หน่วย” ในบิลค่าไฟเท่ากับพลังงานเท่าใด",["1 กิโลวัตต์ (kW)","1 วัตต์-ชั่วโมง (Wh)","1 กิโลวัตต์-ชั่วโมง (kWh)","1 เมกะจูล (MJ)"],2,"1 หน่วย = 1 kWh = ใช้กำลัง 1,000 W เป็นเวลา 1 ชั่วโมง (เท่ากับ 3.6 MJ ไม่ใช่ 1 MJ)",0],["elec17","elec","ระบบไฟฟ้า 3 เฟสต่อแบบสตาร์ (Y) มีแรงดันเฟส 230 V แรงดันระหว่างสาย (Line) ประมาณเท่าใด",["400 V","325 V","230 V","690 V"],0,"ในการต่อแบบสตาร์ VL = √3 × Vph = 1.732 × 230 ≈ 400 V ส่วนกระแสสายเท่ากับกระแสเฟส",0],["elec18","elec","ในระบบ 3 เฟสต่อแบบเดลต้า (Δ) ข้อใดถูกต้อง",["แรงดันสาย = √3 × แรงดันเฟส และกระแสสาย = กระแสเฟส","กระแสสาย = 3 × กระแสเฟส","กระแสสาย = √3 × กระแสเฟส และแรงดันสาย = แรงดันเฟส","กระแสสาย = กระแสเฟส และแรงดันสาย = แรงดันเฟส"],2,"เดลต้า: VL = Vph และ IL = √3 Iph ส่วนสตาร์: VL = √3 Vph และ IL = Iph",0],["elec19","elec","กฎมือขวาของเฟลมมิง (Fleming's Right-hand Rule) ใช้หาทิศทางของอะไร",["กระแสเหนี่ยวนำในเครื่องกำเนิดไฟฟ้า","สนามไฟฟ้ารอบประจุ","ความร้อนในตัวต้านทาน","แรงที่กระทำต่อตัวนำในมอเตอร์"],0,"มือขวาใช้กับเครื่องกำเนิดไฟฟ้า (Generator) มือซ้ายใช้กับมอเตอร์ (Motor)",0],["elec20","elec","กฎของเลนซ์ (Lenz's Law) กล่าวถึงเรื่องใด",["ความต้านทานแปรผันตรงกับความยาวลวด","ขนาดของแรงเคลื่อนเหนี่ยวนำแปรผันตรงกับอัตราการเปลี่ยนแปลงฟลักซ์","ผลรวมกระแสเข้าโนดเท่ากับกระแสออก","แรงเคลื่อนไฟฟ้าเหนี่ยวนำมีทิศทางต่อต้านการเปลี่ยนแปลงของฟลักซ์แม่เหล็กที่ทำให้เกิดมัน"],3,"เลนซ์บอก “ทิศทาง” (ต่อต้านการเปลี่ยนแปลง) ส่วนฟาราเดย์บอก “ขนาด” ของแรงเคลื่อนเหนี่ยวนำ",0],["elec21","elec","ทฤษฎีของเทวินิน (Thevenin's Theorem) แทนวงจรเชิงเส้นที่ซับซ้อนด้วยวงจรสมมูลแบบใด",["แหล่งจ่ายกระแสต่อขนานกับความต้านทาน","แหล่งจ่ายแรงดันต่ออนุกรมกับความต้านทาน","แหล่งจ่ายแรงดันต่อขนานกับตัวเก็บประจุ","ตัวต้านทานตัวเดียวโดยไม่มีแหล่งจ่าย"],1,"เทวินิน = Vth อนุกรม Rth ส่วนนอร์ตัน (Norton) = In ขนาน Rn ทั้งสองแปลงกลับไปมาได้",0],["elec22","elec","การถ่ายโอนกำลังไฟฟ้าสูงสุด (Maximum Power Transfer) ไปยังโหลดเกิดขึ้นเมื่อใด",["ความต้านทานโหลดเท่ากับความต้านทานเทวินินของแหล่งจ่าย","ความต้านทานโหลดเป็นศูนย์","ความต้านทานโหลดเป็นสองเท่าของความต้านทานแหล่งจ่าย","ความต้านทานโหลดสูงที่สุดเท่าที่ทำได้"],0,"เมื่อ RL = Rth โหลดจะได้กำลังสูงสุด = Vth²/(4Rth) แต่ประสิทธิภาพตอนนั้นมีเพียง 50%",0],["elec23","elec","แหล่งจ่ายไม่อิสระชนิด VCCS หมายถึงแหล่งจ่ายแบบใด",["แหล่งจ่ายแรงดันที่ถูกควบคุมด้วยแรงดัน","แหล่งจ่ายแรงดันที่ถูกควบคุมด้วยกระแส","แหล่งจ่ายกระแสที่ถูกควบคุมด้วยแรงดัน","แหล่งจ่ายกระแสที่ถูกควบคุมด้วยกระแส"],2,"VCCS = Voltage-Controlled Current Source ตัวอักษรสองตัวแรกบอกตัวควบคุม (Voltage-Controlled) สองตัวหลังบอกชนิดแหล่งจ่าย (Current Source)",0],["ckt1","ckt","วงจรที่สายไฟขาดทำให้ไม่มีกระแสไหลผ่านโหลด เรียกว่าวงจรแบบใด",["วงจรลัด (Short Circuit)","วงจรเปิด (Open Circuit)","วงจรขนาน (Parallel Circuit)","วงจรปิด (Closed Circuit)"],1,"วงจรเปิดคือเส้นทางขาด กระแสจึงเป็นศูนย์ วงจรปิดคือเส้นทางครบ ส่วนลัดวงจรคือกระแสไหลผ่านเส้นทางความต้านทานต่ำมากโดยไม่ผ่านโหลด",0],["ckt2","ckt","เหตุใดการลัดวงจร (Short Circuit) จึงอันตราย",["กระแสไหลผ่านเส้นทางความต้านทานต่ำมาก ทำให้กระแสสูงมาก เกิดความร้อนและอาจเกิดไฟไหม้","แรงดันในวงจรลดลงเป็นศูนย์ทันทีทั่วทั้งระบบ","ความถี่ของระบบเปลี่ยนไป","กระแสไม่สามารถไหลได้เลย"],0,"จาก I = V/R เมื่อ R ใกล้ศูนย์ กระแสจะสูงมาก อุปกรณ์ป้องกันอย่างฟิวส์หรือเบรกเกอร์จึงต้องตัดวงจรอย่างรวดเร็ว",0],["ckt3","ckt","ตาม มอก. 11-2553 สายนิวทรัล (N) ของสายไฟฟ้าหุ้มฉนวน ใช้สีใด",["สีฟ้า","สีเขียวแถบเหลือง","สีดำ","สีน้ำตาล"],0,"มอก. 11-2553: L1 สีน้ำตาล L2 สีดำ L3 สีเทา N สีฟ้า และสายดิน (PE) สีเขียวแถบเหลือง",0],["ckt4","ckt","ตาม มอก. 11-2553 สายดินป้องกัน (PE) ใช้สีใด",["สีดำ","สีฟ้า","สีเขียวแถบเหลือง","สีเทา"],2,"สายดินใช้สีเขียวแถบเหลืองเท่านั้น ห้ามนำสายสีนี้ไปใช้เป็นสายเฟสหรือนิวทรัล",0],["ckt5","ckt","เครื่องตัดไฟรั่ว (RCD/RCBO) ที่ใช้ป้องกันคนจากไฟดูด ควรมีพิกัดกระแสรั่วไม่เกินเท่าใด",["1 A","30 mA","300 mA","100 mA"],1,"พิกัด 30 mA ใช้ป้องกันชีวิตคนจากไฟดูด ส่วน 100–300 mA มักใช้ป้องกันอัคคีภัยจากไฟรั่ว",0],["ckt6","ckt","เครื่องตัดไฟรั่วทำงานโดยอาศัยหลักการใด",["ตรวจจับแรงดันเกินในสายเฟส","ตรวจจับอุณหภูมิของสายไฟ","ตรวจจับผลต่างระหว่างกระแสในสายเฟสกับสายนิวทรัล หากไม่เท่ากันแสดงว่ามีไฟรั่วจึงตัดวงจร","ตรวจจับความถี่ที่ผิดปกติ"],2,"ปกติกระแสไปกับกระแสกลับเท่ากัน ถ้ามีกระแสบางส่วนไหลลงดิน เช่น ผ่านร่างกายคน กระแสสองสายจะต่างกัน เครื่องจึงตัดวงจร",0],["ckt7","ckt","เบรกเกอร์ลูกย่อย (MCB) ในตู้ไฟบ้าน ทำหน้าที่ป้องกันข้อใด",["แรงดันเกินจากฟ้าผ่า","กระแสเกิน (Overload) และการลัดวงจร (Short Circuit)","ความถี่ไม่คงที่","ไฟรั่วลงดินเท่านั้น"],1,"MCB มีกลไกความร้อน (Thermal) ตัดเมื่อโหลดเกิน และกลไกแม่เหล็ก (Magnetic) ตัดทันทีเมื่อลัดวงจร แต่ไม่ได้ป้องกันไฟรั่วถ้าไม่ใช่ชนิด RCBO",0],["ckt8","ckt","ใช้ไขควงวัดไฟแตะสายไฟในบ้าน (ระบบ 1 เฟส 2 สาย) หลอดในไขควงจะติดเมื่อแตะสายใด",["สายเฟส (Line)","สายนิวทรัล (Neutral)","สายดิน (Ground)","ติดทั้งสายเฟสและนิวทรัลเท่ากัน"],0,"สายเฟสมีศักย์เทียบกับดินประมาณ 230 V จึงมีกระแสเล็กน้อยไหลผ่านไขควงและตัวเราลงดิน ส่วนนิวทรัลต่อลงดินที่หม้อแปลงจึงมีศักย์ใกล้ศูนย์",0],["ckt9","ckt","ต้องการเปิด-ปิดหลอดไฟดวงเดียวได้จากทั้งชั้นล่างและชั้นบนของบันได ควรใช้สวิตช์ชนิดใด",["สวิตช์ทางเดียว 2 ตัวต่อขนาน","สวิตช์กดติดปล่อยดับ 1 ตัว","สวิตช์ทางเดียว 2 ตัวต่ออนุกรม","สวิตช์สองทาง (3-way switch) จำนวน 2 ตัว"],3,"สวิตช์สองทางสองตัวต่อกันด้วยสายเชื่อม 2 เส้น ทำให้สลับสถานะหลอดได้จากทั้งสองจุด",0],["ckt10","ckt","ในวงจรหลอดฟลูออเรสเซนต์แบบใช้บัลลาสต์ขดลวด สตาร์ทเตอร์ทำหน้าที่ใด",["จำกัดกระแสขณะหลอดติดแล้ว","ปรับตัวประกอบกำลังของวงจร","ต่อวงจรให้ไส้หลอดร้อนแล้วตัดวงจร ทำให้บัลลาสต์เหนี่ยวนำแรงดันสูงจุดหลอด","เพิ่มความสว่างของหลอด"],2,"สตาร์ทเตอร์ทำงานช่วงจุดหลอด ส่วนบัลลาสต์ทั้งสร้างแรงดันสูงช่วงจุดและจำกัดกระแสขณะหลอดติด ตัวเก็บประจุคร่อมสายใช้ปรับตัวประกอบกำลัง",0],["ckt11","ckt","ไส้หลอดไฟแบบหลอดไส้ (Incandescent) ทำจากโลหะชนิดใด",["ทองแดง","ทังสเตน","อะลูมิเนียม","นิกเกิล"],1,"ทังสเตนมีจุดหลอมเหลวสูงมาก (ราว 3,400°C) จึงทนความร้อนขณะเปล่งแสงได้ ในหลอดบรรจุก๊าซเฉื่อย เช่น อาร์กอน เพื่อลดการระเหยของไส้",0],["ckt12","ckt","หลอด 2 ดวงต่ออนุกรมกับแหล่งจ่าย ถ้าดวงหนึ่งขาด จะเกิดอะไรขึ้น",["อีกดวงยังสว่างเท่าเดิม","แหล่งจ่ายลัดวงจร","อีกดวงสว่างขึ้นเป็นสองเท่า","อีกดวงดับด้วย เพราะวงจรเปิด"],3,"วงจรอนุกรมมีเส้นทางเดียว ถ้าจุดใดขาดกระแสจะหยุดไหลทั้งวงจร ต่างจากวงจรขนานที่ดวงอื่นยังติดอยู่",0],["ckt13","ckt","เหตุผลหลักของการต่อสายดินที่โครงโลหะของเครื่องใช้ไฟฟ้าคือข้อใด",["ทำให้เครื่องใช้ไฟฟ้าประหยัดไฟขึ้น","ให้กระแสรั่วไหลลงดิน ลดอันตรายจากไฟดูด และทำให้อุปกรณ์ป้องกันตัดวงจรได้","ลดเสียงรบกวนของมอเตอร์","เพิ่มแรงดันให้เครื่องใช้ไฟฟ้า"],1,"ถ้าฉนวนชำรุดจนโครงมีไฟ กระแสจะไหลผ่านสายดินซึ่งมีความต้านทานต่ำ แทนที่จะไหลผ่านร่างกายคน และทำให้เบรกเกอร์หรือเครื่องตัดไฟรั่วทำงาน",0],["ckt14","ckt","หลอด LED ให้แสงสว่างเท่ากับหลอดไส้ แต่ใช้กำลังไฟฟ้าน้อยกว่ามาก เพราะเหตุใด",["มีไส้หลอดยาวกว่า","ใช้ไฟฟ้ากระแสตรงจากโรงไฟฟ้าโดยตรง","ใช้แรงดันไฟฟ้าสูงกว่า","มีประสิทธิผลการส่องสว่าง (ลูเมนต่อวัตต์) สูงกว่า และเปลี่ยนพลังงานเป็นความร้อนน้อยกว่า"],3,"หลอดไส้เปลี่ยนพลังงานส่วนใหญ่เป็นความร้อน LED ให้แสงต่อวัตต์สูงกว่าหลายเท่า",0],["ckt15","ckt","การเลือกขนาดฟิวส์หรือเบรกเกอร์ของวงจรย่อย ข้อใดถูกต้อง",["ไม่ต้องคำนึงถึงขนาดสายไฟ","พิกัดต่ำกว่ากระแสใช้งานปกติเพื่อความปลอดภัย","พิกัดต้องสูงกว่ากระแสใช้งานปกติ แต่ไม่เกินขนาดกระแสที่สายไฟทนได้","พิกัดยิ่งสูงยิ่งดีเพื่อไม่ให้ตัดบ่อย"],2,"อุปกรณ์ป้องกันมีไว้ป้องกันสายไฟ ถ้าพิกัดเกินที่สายทนได้ สายจะร้อนจนฉนวนไหม้ได้ก่อนที่อุปกรณ์จะตัด",0],["calc1","calc","ตัวต้านทาน 4 Ω และ 8 Ω ต่ออนุกรมกับแหล่งจ่าย 12 V แรงดันตกคร่อมตัวต้านทาน 8 Ω เท่ากับเท่าใด",["12 V","8 V","6 V","4 V"],1,"Rt = 4 + 8 = 12 Ω → I = 12/12 = 1 A → V8Ω = 1 × 8 = 8 V (หรือใช้วงจรแบ่งแรงดัน 12 × 8/12)",0],["calc2","calc","ตัวต้านทาน 6 Ω ต่อขนานกับ 3 Ω ความต้านทานรวมเท่ากับเท่าใด",["9 Ω","1.5 Ω","2 Ω","4.5 Ω"],2,"สองตัวขนาน Rt = (R1 × R2)/(R1 + R2) = 18/9 = 2 Ω (ค่ารวมแบบขนานต้องน้อยกว่าตัวที่น้อยที่สุดเสมอ)",0],["calc3","calc","ตัวต้านทาน 10 Ω, 10 Ω และ 5 Ω ต่อขนานกันทั้งหมด ความต้านทานรวมเท่ากับเท่าใด",["5 Ω","2.5 Ω","3.3 Ω","25 Ω"],1,"1/Rt = 1/10 + 1/10 + 1/5 = 0.1 + 0.1 + 0.2 = 0.4 → Rt = 2.5 Ω",0],["calc4","calc","ตัวต้านทาน 2 Ω ต่ออนุกรมกับชุด (6 Ω ขนาน 3 Ω) ต่อเข้ากับแหล่งจ่าย 12 V กระแสที่ไหลผ่านตัวต้านทาน 6 Ω เท่ากับเท่าใด",["1 A","3 A","2 A","0.5 A"],0,"6∥3 = 2 Ω → Rt = 2 + 2 = 4 Ω → It = 3 A → แรงดันคร่อมชุดขนาน = 3 × 2 = 6 V → I6Ω = 6/6 = 1 A",0],["calc5","calc","หลอดไฟพิกัด 100 W 230 V ขณะใช้งานตามพิกัดมีความต้านทานประมาณเท่าใด",["23,000 Ω","0.43 Ω","2.3 Ω","529 Ω"],3,"P = V²/R → R = V²/P = 230²/100 = 52,900/100 = 529 Ω",0],["calc6","calc","เครื่องปรับอากาศ 1,500 W เปิดวันละ 8 ชั่วโมง เป็นเวลา 30 วัน คิดค่าไฟหน่วยละ 4.50 บาท ค่าไฟของเครื่องนี้เป็นเงินเท่าใด",["540 บาท","2,025 บาท","1,080 บาท","1,620 บาท"],3,"พลังงาน = 1.5 kW × 8 ชม. × 30 วัน = 360 kWh → 360 × 4.50 = 1,620 บาท",0],["calc7","calc","วงจรแบ่งแรงดัน แหล่งจ่าย 24 V ต่อ R1 = 10 kΩ อนุกรม R2 = 2 kΩ แรงดันคร่อม R2 เท่ากับเท่าใด",["20 V","12 V","2.4 V","4 V"],3,"V_R2 = 24 × 2/(10 + 2) = 24 × 2/12 = 4 V",0],["calc8","calc","ตัวเก็บประจุ 4 µF ต่ออนุกรมกับ 12 µF ค่าความจุรวมเท่ากับเท่าใด",["3 µF","48 µF","16 µF","8 µF"],0,"ตัวเก็บประจุต่ออนุกรมคิดแบบเดียวกับตัวต้านทานต่อขนาน: (4 × 12)/(4 + 12) = 48/16 = 3 µF ส่วนต่อขนานจะได้ 4 + 12 = 16 µF",0],["calc9","calc","ขดลวดมีความเหนี่ยวนำ 0.1 H ต่อกับไฟ 50 Hz มีรีแอกแตนซ์เชิงเหนี่ยวนำ (XL) ประมาณเท่าใด",["15.7 Ω","314 Ω","5 Ω","31.4 Ω"],3,"XL = 2πfL = 2 × 3.14 × 50 × 0.1 ≈ 31.4 Ω",0],["calc10","calc","วงจร RL อนุกรม R = 30 Ω และ XL = 40 Ω ต่อกับแหล่งจ่าย 100 V กำลังไฟฟ้าจริงที่วงจรใช้เท่ากับเท่าใด",["200 W","120 W","160 W","250 W"],1,"Z = √(30² + 40²) = 50 Ω → I = 100/50 = 2 A → P = I²R = 2² × 30 = 120 W (ตัวประกอบกำลัง = 30/50 = 0.6)",0],["calc11","calc","มอเตอร์ 3 เฟส ใช้แรงดันสาย 400 V กระแสสาย 10 A ตัวประกอบกำลัง 0.8 ใช้กำลังไฟฟ้าจริงประมาณเท่าใด",["3.2 kW","9.6 kW","4.0 kW","5.54 kW"],3,"P = √3 × VL × IL × PF = 1.732 × 400 × 10 × 0.8 ≈ 5,542 W ≈ 5.54 kW",0],["calc12","calc","โหลด 20 kW มีตัวประกอบกำลัง 0.8 (ล้าหลัง) ต้องการปรับให้เป็น 1.0 ต้องติดตั้งตัวเก็บประจุขนาดกี่ kVAR",["25 kVAR","16 kVAR","12 kVAR","15 kVAR"],3,"PF 0.8 → tan θ = 0.6/0.8 = 0.75 → Q = 20 × 0.75 = 15 kVAR การปรับเป็น 1.0 ต้องชดเชย Q ทั้งหมด จึงใช้ 15 kVAR",0],["calc13","calc","ต่อ LED (แรงดันตกคร่อม 2 V กระแส 20 mA) กับแหล่งจ่าย 12 V ต้องใช้ตัวต้านทานจำกัดกระแสขนาดเท่าใด",["0.5 Ω","500 Ω","100 Ω","600 Ω"],1,"R = (Vs − V_LED)/I = (12 − 2)/0.02 = 500 Ω",0],["calc14","calc","ทรานซิสเตอร์มีอัตราขยายกระแส β = 100 ถ้ากระแสเบส IB = 20 µA กระแสคอลเล็กเตอร์ IC เท่ากับเท่าใด",["2 mA","5 mA","0.2 mA","20 mA"],0,"IC = β × IB = 100 × 20 µA = 2,000 µA = 2 mA",0],["calc15","calc","วงจรเรียงกระแสเต็มคลื่น (Full-wave) รับแรงดันไซน์ค่ายอด 20 V แรงดันเฉลี่ย (DC) ด้านออกประมาณเท่าใด (ไม่คิดแรงดันตกที่ไดโอด)",["20 V","12.7 V","14.1 V","6.4 V"],1,"เต็มคลื่น Vdc = 2Vm/π = 0.637 × 20 ≈ 12.7 V ส่วนครึ่งคลื่นจะได้ Vm/π ≈ 6.4 V",0],["calc16","calc","วงจรออปแอมป์แบบกลับเฟส (Inverting) มี Rf = 100 kΩ และ Rin = 10 kΩ ป้อนสัญญาณ 0.5 V แรงดันด้านออกเท่ากับเท่าใด",["−0.05 V","5.5 V","5 V","−5 V"],3,"อัตราขยาย = −Rf/Rin = −100/10 = −10 → Vout = −10 × 0.5 = −5 V (เครื่องหมายลบแปลว่ากลับเฟส)",0],["calc17","calc","ตัวต้านทานมีแถบสี น้ำตาล – ดำ – แดง – ทอง มีค่าเท่าใด",["1,000 Ω ±5%","102 Ω ±5%","100 Ω ±10%","10,000 Ω ±5%"],0,"น้ำตาล = 1, ดำ = 0, แดง = ตัวคูณ 10² → 10 × 100 = 1,000 Ω และทอง = ค่าผิดพลาด ±5%",0],["calc18","calc","แหล่งจ่าย 12 V ต่ออนุกรมกับ R1 = 6 Ω แล้วมี R2 = 3 Ω ต่อคร่อมขั้วด้านออก วงจรสมมูลเทวินินที่ขั้วด้านออกคือข้อใด",["Vth = 8 V, Rth = 9 Ω","Vth = 4 V, Rth = 2 Ω","Vth = 12 V, Rth = 3 Ω","Vth = 4 V, Rth = 9 Ω"],1,"Vth = แรงดันขั้วเปิด = 12 × 3/(6 + 3) = 4 V และ Rth = ปิดแหล่งแรงดัน (ลัดวงจร) แล้วมองเข้าไป = 6∥3 = 2 Ω",0],["tx1","tx","หม้อแปลงไฟฟ้าทำงานโดยอาศัยหลักการใด",["การเก็บประจุในแผ่นโลหะ","การเรียงกระแสด้วยไดโอด","การเหนี่ยวนำร่วม (Mutual Induction) ระหว่างขดลวดปฐมภูมิและทุติยภูมิ","ปรากฏการณ์โฟโตอิเล็กทริก"],2,"กระแสสลับในขดปฐมภูมิทำให้ฟลักซ์ในแกนเหล็กเปลี่ยนแปลง ฟลักซ์นั้นตัดขดทุติยภูมิทำให้เกิดแรงเคลื่อนเหนี่ยวนำตามกฎของฟาราเดย์",0],["tx2","tx","เหตุใดจึงนำหม้อแปลงไปใช้กับไฟฟ้ากระแสตรงไม่ได้",["ฟลักซ์ไม่เปลี่ยนแปลงจึงไม่เกิดแรงเคลื่อนเหนี่ยวนำ และขดลวดอาจร้อนจนไหม้เพราะกระแสสูง","ขดลวดทุติยภูมิจะกลายเป็นแม่เหล็กถาวร","แกนเหล็กไม่นำไฟฟ้ากระแสตรง","ไฟตรงมีแรงดันสูงเกินไป"],0,"กับไฟตรง ขดลวดเหลือแค่ความต้านทานของลวดซึ่งต่ำมาก กระแสจึงสูงมาก ขณะที่ฝั่งทุติยภูมิไม่มีแรงดันออก",0],["tx3","tx","หม้อแปลงมีอัตราส่วนจำนวนรอบ 60 : 1 ป้อนแรงดัน 24,000 V ที่ขดปฐมภูมิ แรงดันขดทุติยภูมิ (ขณะไม่มีโหลด) เท่ากับเท่าใด",["400 V","240 V","4,000 V","1,440 V"],0,"Vs = Vp × Ns/Np = 24,000/60 = 400 V",0],["tx4","tx","หม้อแปลง 1 เฟส ขนาด 10 kVA ด้านทุติยภูมิ 230 V มีกระแสพิกัดด้านทุติยภูมิประมาณเท่าใด",["23 A","25.1 A","43.5 A","4.35 A"],2,"I = S/V = 10,000/230 ≈ 43.5 A",0],["tx5","tx","หม้อแปลง 3 เฟส ขนาด 500 kVA ด้านแรงต่ำ 400 V มีกระแสพิกัดด้านแรงต่ำประมาณเท่าใด",["417 A","1,443 A","1,250 A","722 A"],3,"I = S/(√3 × VL) = 500,000/(1.732 × 400) ≈ 722 A (ถ้าลืม √3 จะได้ 1,250 A ซึ่งผิด)",0],["tx6","tx","ข้อใดถูกต้องเกี่ยวกับกำลังสูญเสียในหม้อแปลง",["Hysteresis Loss เป็นการสูญเสียในขดลวดทองแดง","การสูญเสียในแกนเหล็ก (Core Loss) แปรผันตามกระแสโหลด","หม้อแปลงที่ไม่มีโหลดจะไม่มีการสูญเสียเลย","การสูญเสียในขดลวดทองแดง (Copper Loss) แปรผันตามกำลังสองของกระแสโหลด"],3,"Copper Loss = I²R จึงเพิ่มตามกำลังสองของโหลด ส่วน Core Loss (Hysteresis + Eddy Current) ขึ้นกับแรงดันและความถี่ เกือบคงที่แม้ไม่มีโหลด",0],["tx7","tx","แกนเหล็กของหม้อแปลงทำเป็นแผ่นบางซ้อนกัน (Laminated) และเคลือบฉนวน เพื่อจุดประสงค์ใด",["ทำให้ระบายความร้อนผ่านน้ำมันได้ดีขึ้น","ลดการสูญเสียจากกระแสไหลวน (Eddy Current)","เพิ่มจำนวนรอบของขดลวด","ลดน้ำหนักหม้อแปลง"],1,"แผ่นบางที่เคลือบฉนวนตัดเส้นทางของกระแสไหลวนให้สั้นลง การสูญเสียจึงลดลง ส่วนการใช้เหล็กซิลิคอนช่วยลด Hysteresis Loss",0],["tx8","tx","น้ำมันหม้อแปลงมีหน้าที่หลักตามข้อใด",["หล่อลื่นแกนเหล็กไม่ให้เป็นสนิม","ทำให้หม้อแปลงทำงานกับไฟตรงได้","เป็นฉนวนไฟฟ้าและช่วยระบายความร้อน","เพิ่มแรงดันด้านทุติยภูมิ"],2,"น้ำมันทนแรงดันได้สูงกว่าอากาศมาก จึงเป็นฉนวน และไหลเวียนพาความร้อนจากขดลวดและแกนเหล็กไปยังครีบระบายความร้อน",0],["tx9","tx","สารดูดความชื้นซิลิกาเจลในเบรเทอร์ (Breather) ของหม้อแปลง เปลี่ยนจากสีฟ้าเป็นสีชมพู หมายความว่าอย่างไร",["ซิลิกาเจลพร้อมใช้งานสูงสุด","น้ำมันหม้อแปลงรั่วซึม","หม้อแปลงมีอุณหภูมิสูงเกินพิกัด","ซิลิกาเจลดูดความชื้นจนอิ่มตัวแล้ว ควรเปลี่ยนหรือนำไปอบใหม่"],3,"ซิลิกาเจลชนิดเปลี่ยนสีจะเป็นสีฟ้าเมื่อแห้ง และเป็นสีชมพูเมื่ออิ่มตัวด้วยความชื้น ถ้าปล่อยไว้ความชื้นจะเข้าไปทำให้น้ำมันและฉนวนเสื่อม",0],["tx10","tx","บุคโฮลซ์รีเลย์ (Buchholz Relay) ใช้ป้องกันหม้อแปลงจากเหตุใด",["กระแสเกินจากโหลดด้านแรงต่ำ","ฟอลต์ภายในที่ทำให้เกิดก๊าซหรือการไหลพุ่งของน้ำมันระหว่างถังหลักกับถังอนุรักษ์","แรงดันตกในระบบจำหน่าย","ฟ้าผ่าที่สายส่ง"],1,"บุคโฮลซ์รีเลย์ติดบนท่อระหว่างถังหลักกับถังอนุรักษ์น้ำมัน (Conservator) ก๊าซสะสมเล็กน้อยจะส่งสัญญาณเตือน (Alarm) ถ้าน้ำมันพุ่งแรงจะสั่งตัดวงจร (Trip)",0],["tx11","tx","รีเลย์ผลต่าง (Differential Relay, 87) ที่ใช้ป้องกันหม้อแปลงกำลัง ทำงานโดยหลักการใด",["วัดอุณหภูมิน้ำมันด้านบน","นับจำนวนครั้งที่เบรกเกอร์ทำงาน","วัดแรงดันด้านแรงสูงเพียงด้านเดียว","เปรียบเทียบกระแสด้านเข้าและด้านออกของหม้อแปลง ถ้าต่างกันเกินค่าที่ตั้งแสดงว่ามีฟอลต์ภายในเขตป้องกัน"],3,"ในสภาวะปกติหรือฟอลต์ภายนอก กระแสสองด้าน (หลังปรับด้วยอัตราส่วน CT) จะสมดุลกัน ถ้ามีฟอลต์ภายในจะเกิดผลต่างให้รีเลย์ทำงาน",0],["tx12","tx","แท็ปเชนเจอร์ (Tap Changer) ของหม้อแปลงมีไว้เพื่ออะไร",["ปรับอัตราส่วนจำนวนรอบเพื่อปรับระดับแรงดันด้านออก","ระบายความร้อนออกจากขดลวด","ป้องกันฟ้าผ่า","ปรับความถี่ของระบบ"],0,"การเลือกแท็ปเปลี่ยนจำนวนรอบที่ใช้งาน ทำให้ชดเชยแรงดันตกในระบบได้ ชนิด On-load ปรับได้ขณะจ่ายโหลด ส่วนชนิด Off-load ต้องปลดไฟก่อนปรับ",0],["tx13","tx","หม้อแปลงจ่ายกำลังด้านออก 47.5 kW มีกำลังสูญเสียรวม 2.5 kW ประสิทธิภาพเท่ากับเท่าใด",["94.7%","95%","90%","97.5%"],1,"η = Pout/(Pout + Losses) = 47.5/(47.5 + 2.5) = 47.5/50 = 95%",0],["tx14","tx","หม้อแปลงจะมีประสิทธิภาพสูงสุดเมื่อใด",["เมื่อไม่มีโหลด","เมื่อจ่ายโหลดเกินพิกัด 20%","เมื่อแรงดันด้านเข้าสูงที่สุด","เมื่อการสูญเสียในขดลวดทองแดงเท่ากับการสูญเสียในแกนเหล็ก"],3,"เงื่อนไขประสิทธิภาพสูงสุดคือ Copper Loss (แปรตามโหลด) = Core Loss (คงที่) หม้อแปลงจำหน่ายมักออกแบบให้จุดนี้อยู่ที่ราว 50–70% ของพิกัด",0],["tx15","tx","ทำไมห้ามเปิดวงจรขดทุติยภูมิของหม้อแปลงกระแส (CT) ขณะที่ขดปฐมภูมิมีกระแสไหล",["มิเตอร์จะอ่านค่าเป็นศูนย์เท่านั้น","กระแสในสายหลักจะเพิ่มเป็นสองเท่า","CT จะหยุดทำงานโดยไม่มีผลอื่นใด","จะเกิดแรงดันสูงอันตรายที่ขั้วทุติยภูมิ และแกนเหล็กอาจร้อนจนเสียหาย"],3,"ปกติกระแสทุติยภูมิช่วยหักล้างฟลักซ์ ถ้าเปิดวงจร ฟลักซ์ในแกนจะสูงมาก เกิดแรงดันสูงอันตรายต่อคนและฉนวน ก่อนถอดมิเตอร์ต้องลัดวงจรขั้วทุติยภูมิของ CT เสมอ",0],["tx16","tx","ข้อใด “ไม่ใช่” เงื่อนไขที่จำเป็นในการต่อหม้อแปลงขนานกัน",["อัตราส่วนแรงดันเท่ากัน","ขั้ว (Polarity) หรือกลุ่มเวกเตอร์ (Vector Group) ตรงกัน","หม้อแปลงทุกลูกต้องมีขนาด kVA เท่ากัน","ลำดับเฟสเหมือนกันและ %Impedance ใกล้เคียงกัน"],2,"ขนาด kVA ต่างกันได้ (ควรต่างกันไม่เกินราว 3 เท่า) แต่อัตราส่วนแรงดัน ขั้ว/กลุ่มเวกเตอร์ และลำดับเฟสต้องตรงกัน ไม่เช่นนั้นจะมีกระแสไหลวนระหว่างหม้อแปลง",0],["tx17","tx","หม้อแปลงจำหน่าย 3 เฟส กลุ่มเวกเตอร์ Dyn11 หมายถึงข้อใด",["ทั้งสองด้านต่อเดลต้า และมีแท็ป 11 ตำแหน่ง","ด้านแรงต่ำต่อสตาร์ไม่มีนิวทรัล มุมต่างกัน 110°","ด้านแรงสูงต่อเดลต้า ด้านแรงต่ำต่อสตาร์มีนิวทรัลนำออกมา และแรงดันด้านแรงต่ำนำหน้าด้านแรงสูง 30°","ด้านแรงสูงต่อสตาร์ ด้านแรงต่ำต่อเดลต้า มุมต่างกัน 11°"],2,"D = แรงสูงเดลต้า, y = แรงต่ำสตาร์, n = นำนิวทรัลออกมา, 11 = ตำแหน่ง 11 นาฬิกา (11 × 30° = 330° ล้าหลัง หรือเท่ากับนำหน้า 30°)",0],["tx18","tx","ถ้าหม้อแปลง 3 เฟสจ่ายโหลดไม่สมดุลมาก จะเกิดผลอย่างไร",["ตัวประกอบกำลังเป็น 1 เสมอ","กำลังสูญเสียลดลง","ความถี่ของระบบเพิ่มขึ้น","มีกระแสไหลในสายนิวทรัล แรงดันแต่ละเฟสไม่เท่ากัน และจ่ายโหลดได้น้อยกว่าพิกัด"],3,"โหลดไม่สมดุลทำให้มีกระแสในนิวทรัล แรงดันเฟสที่โหลดมากจะต่ำ เฟสที่โหลดน้อยจะสูง และถ้านิวทรัลขาด โหลดบางตัวอาจได้แรงดันสูงเกินจนเสียหาย",0],["mnt1","mnt","การบำรุงรักษาที่ทำตามรอบเวลาที่กำหนดไว้ล่วงหน้า ก่อนอุปกรณ์จะเสีย เรียกว่าอะไร",["การบำรุงรักษาเชิงป้องกัน (Preventive Maintenance)","การซ่อมเมื่อเสีย (Breakdown/Corrective Maintenance)","การบำรุงรักษาเชิงพยากรณ์ (Predictive Maintenance)","การปรับปรุงเพื่อแก้ไข (Modification)"],0,"Preventive ทำตามเวลา เช่น ทุก 6 เดือน Predictive ทำตามผลวัดสภาพจริง ส่วน Breakdown/Corrective คือซ่อมหลังจากเสียแล้ว",0],["mnt2","mnt","การใช้ผลตรวจวัดสภาพจริง เช่น ภาพความร้อน การสั่นสะเทือน หรือผลวิเคราะห์น้ำมัน เพื่อตัดสินใจว่าจะซ่อมเมื่อใด เรียกว่าอะไร",["การบำรุงรักษาประจำวัน","การบำรุงรักษาเชิงพยากรณ์ (Predictive / Condition-based Maintenance)","การบำรุงรักษาเชิงป้องกันตามเวลา","การซ่อมเมื่อเสีย"],1,"Predictive Maintenance ซ่อมเมื่อข้อมูลบ่งชี้ว่าสภาพเริ่มเสื่อม ช่วยไม่ให้ซ่อมเร็วเกินจำเป็นหรือช้าจนเสีย",0],["mnt3","mnt","เมกะโอห์มมิเตอร์ (Insulation Resistance Tester หรือ Megger) ใช้วัดค่าใด",["ความต้านทานของหลักดิน","ความถี่ของระบบ","ความต้านทานของฉนวน","กระแสไฟฟ้ารั่วขณะใช้งาน"],2,"เมกเกอร์ปล่อยแรงดันไฟตรงสูง เช่น 500 V, 1 kV หรือ 5 kV เพื่อวัดความต้านทานฉนวนเป็นเมกะโอห์ม ส่วนความต้านทานหลักดินใช้เครื่อง Earth Tester",0],["mnt4","mnt","ค่าดัชนีโพลาไรเซชัน (Polarization Index, PI) ของฉนวนมอเตอร์หรือหม้อแปลงที่แสดงว่าฉนวนอยู่ในสภาพดี ควรมีค่าเท่าใด",["ค่า PI ไม่เกี่ยวกับสภาพฉนวน","ตั้งแต่ 2 ขึ้นไป","น้อยกว่า 1","ประมาณ 1 พอดี"],1,"PI = ค่าความต้านทานฉนวนที่ 10 นาที ÷ ค่าที่ 1 นาที ฉนวนดีค่าจะเพิ่มขึ้นตามเวลา (PI ≥ 2) ถ้า PI ใกล้ 1 หรือต่ำกว่า แสดงว่าฉนวนชื้นหรือสกปรก",0],["mnt5","mnt","ตามมาตรฐานการติดตั้งทางไฟฟ้าสำหรับประเทศไทย (วสท.) ความต้านทานการต่อลงดินของหลักดินโดยทั่วไปไม่ควรเกินเท่าใด",["5 Ω","50 Ω","100 Ω","500 Ω"],0,"มาตรฐาน วสท. กำหนดค่าไม่เกิน 5 Ω สำหรับกรณีทั่วไป ค่ายิ่งต่ำ กระแสฟอลต์ยิ่งไหลลงดินได้ดีและอุปกรณ์ป้องกันทำงานได้เร็ว",0],["mnt6","mnt","กล้องถ่ายภาพความร้อน (Thermoscan / Infrared Camera) ใช้ในงานบำรุงรักษาระบบไฟฟ้าเพื่ออะไร",["วัดค่าความต้านทานฉนวน","หาจุดร้อนผิดปกติ (Hot Spot) เช่น หัวต่อหลวมหรือโหลดเกิน โดยไม่ต้องปลดไฟ","ตรวจหาสายขาดภายในเคเบิลใต้ดิน","วัดค่าความต้านทานดิน"],1,"การตรวจด้วยภาพความร้อนทำได้ขณะจ่ายไฟจริง จุดที่ร้อนกว่าเฟสข้างเคียงมากบ่งชี้หัวต่อหลวม ผิวสัมผัสสกปรก หรือโหลดไม่สมดุล",0],["mnt7","mnt","ระบบ Lockout/Tagout (LOTO) มีจุดประสงค์เพื่ออะไร",["ติดป้ายราคาอะไหล่","ล็อกตู้เครื่องมือไม่ให้ของหาย","บันทึกเวลาเข้า-ออกงานของช่าง","ล็อกและติดป้ายที่จุดตัดแหล่งพลังงาน ไม่ให้ผู้อื่นจ่ายไฟกลับขณะกำลังซ่อม"],3,"LOTO ป้องกันการจ่ายไฟหรือพลังงานกลับโดยไม่ตั้งใจ ผู้ปฏิบัติงานแต่ละคนล็อกด้วยกุญแจของตัวเองและเป็นผู้ปลดเองเท่านั้น",0],["mnt8","mnt","ลำดับขั้นตอนที่ถูกต้องก่อนเริ่มทำงานกับอุปกรณ์ไฟฟ้าแรงสูงที่ปลดไฟแล้ว คือข้อใด",["ทดสอบแรงดัน → ปลดวงจร → เริ่มทำงาน → ต่อลงดิน","ปลดวงจร → เริ่มทำงานทันที → ติดป้ายเมื่อเสร็จงาน","ต่อลงดินชั่วคราว → ปลดวงจร → ทดสอบแรงดัน → ล็อกและติดป้าย","ปลดวงจร → ล็อกและติดป้าย → ทดสอบว่าไม่มีแรงดัน → ต่อลงดินชั่วคราว"],3,"ต้องปลดก่อน กันไม่ให้ถูกจ่ายกลับ ยืนยันด้วยเครื่องตรวจแรงดันว่าไม่มีไฟจริง แล้วจึงต่อลงดินชั่วคราว (Earthing) เพื่อป้องกันแรงดันเหนี่ยวนำหรือการจ่ายย้อน",0],["mnt9","mnt","พบคนถูกไฟดูดและยังติดอยู่กับสายไฟ สิ่งแรกที่ควรทำคือข้อใด",["ดึงตัวผู้ประสบเหตุออกด้วยมือเปล่าทันที","รอให้ไฟดับเองแล้วจึงช่วย","ราดน้ำเพื่อลดความร้อน","ตัดแหล่งจ่ายไฟ หรือใช้วัสดุฉนวนที่แห้งเขี่ยสายไฟออก โดยไม่สัมผัสตัวผู้ประสบเหตุโดยตรง"],3,"ถ้าสัมผัสตัวผู้ประสบเหตุขณะไฟยังไหลอยู่ ผู้ช่วยจะถูกไฟดูดไปด้วย ต้องตัดไฟหรือแยกด้วยฉนวนก่อน แล้วจึงตรวจการหายใจและเรียกหน่วยแพทย์ฉุกเฉิน 1669",0],["mnt10","mnt","ไฟไหม้อุปกรณ์ไฟฟ้าที่ยังมีกระแสไหลอยู่ ควรใช้เครื่องดับเพลิงชนิดใด",["น้ำ","ก๊าซคาร์บอนไดออกไซด์ (CO₂)","โฟม","น้ำผสมสารลดแรงตึงผิว"],1,"CO₂ ไม่นำไฟฟ้าและไม่ทิ้งคราบ เหมาะกับอุปกรณ์ไฟฟ้า ส่วนน้ำและโฟมนำไฟฟ้า อาจทำให้ผู้ดับเพลิงถูกไฟดูด",0],["mnt11","mnt","การใช้มัลติมิเตอร์วัดกระแสไฟฟ้าในวงจร ต้องต่อมิเตอร์อย่างไร",["ต่ออนุกรมกับโหลด","ต่อคร่อมแหล่งจ่าย","ต่อระหว่างสายเฟสกับสายดิน","ต่อขนานกับโหลด"],0,"การวัดกระแสต้องให้กระแสไหลผ่านมิเตอร์จึงต่ออนุกรม การวัดแรงดันต่อขนาน ถ้าต่อขาวัดกระแสคร่อมแหล่งจ่ายจะเท่ากับลัดวงจร ฟิวส์ในมิเตอร์จะขาดหรือมิเตอร์เสีย",0],["mnt12","mnt","ใช้แคลมป์มิเตอร์คล้องสายเฟส (L) และสายนิวทรัล (N) ของเครื่องใช้ไฟฟ้าพร้อมกัน ในสภาวะปกติจะอ่านค่าได้ประมาณเท่าใด",["ค่าสูงสุดของสเกล","เท่ากับกระแสโหลด","ประมาณศูนย์","เท่ากับกระแสโหลดสองเท่า"],2,"กระแสในสาย L และ N มีขนาดเท่ากันแต่ทิศตรงข้าม สนามแม่เหล็กจึงหักล้างกัน ถ้าอ่านได้ค่าหนึ่งแสดงว่ามีกระแสรั่วไหลทางอื่น (หลักเดียวกับเครื่องตัดไฟรั่ว) การวัดกระแสโหลดต้องคล้องสายเส้นเดียว",0],["mnt13","mnt","อุปกรณ์ป้องกันส่วนบุคคล (PPE) ข้อใดจำเป็นเมื่อปฏิบัติงานใกล้ส่วนที่มีไฟฟ้าแรงสูง",["รองเท้าแตะยาง","แว่นกันแดดอย่างเดียว","ถุงมือผ้าฝ้ายหนา","ถุงมือยางฉนวนตามพิกัดแรงดัน สวมถุงมือหนังทับ และใช้ไม้ฉนวน (Hot Stick)"],3,"ถุงมือยางเป็นฉนวน ถุงมือหนังสวมทับเพื่อป้องกันการฉีกขาด ไม้ฉนวนช่วยรักษาระยะห่าง และต้องตรวจสภาพอุปกรณ์ก่อนใช้ทุกครั้ง",0],["mnt14","mnt","MTBF (Mean Time Between Failures) หมายถึงข้อใด",["อายุการใช้งานตามรับประกัน","จำนวนครั้งที่ซ่อมต่อปี","ระยะเวลาเฉลี่ยที่อุปกรณ์ทำงานได้ระหว่างการชำรุดแต่ละครั้ง","เวลาเฉลี่ยที่ใช้ในการซ่อมแต่ละครั้ง"],2,"MTBF สูงแสดงว่าอุปกรณ์เชื่อถือได้ ส่วนเวลาเฉลี่ยในการซ่อมคือ MTTR (Mean Time To Repair)",0],["mnt15","mnt","กราฟอัตราการชำรุดรูปอ่างอาบน้ำ (Bathtub Curve) ช่วงกลางอายุการใช้งานมีลักษณะอย่างไร",["ไม่มีการชำรุดเกิดขึ้นเลย","อัตราการชำรุดต่ำและค่อนข้างคงที่ เป็นการชำรุดแบบสุ่ม","อัตราการชำรุดเพิ่มขึ้นเรื่อยๆ จากการสึกหรอ","อัตราการชำรุดสูงมากเพราะชิ้นส่วนบกพร่องจากการผลิต"],1,"ช่วงต้นอัตราชำรุดสูงจากความบกพร่องแต่แรก (Infant Mortality) ช่วงกลางต่ำและคงที่ ช่วงท้ายสูงขึ้นจากการสึกหรอ (Wear-out)",0],["mnt16","mnt","ข้อมูลใดสำคัญที่ต้องเตรียมไว้ก่อนวางแผนบำรุงรักษาระบบไฟฟ้า",["สีของตู้ไฟฟ้า","ประวัติการตรวจซ่อมครั้งก่อน แบบ Single Line Diagram ที่เป็นปัจจุบัน และข้อมูลแผ่นป้าย (Name Plate) ของอุปกรณ์","ราคาหุ้นของผู้ผลิตอุปกรณ์","รายชื่อร้านอาหารใกล้สถานที่ปฏิบัติงาน"],1,"ประวัติเดิมใช้เทียบแนวโน้ม แบบไฟฟ้าใช้วางแผนการปลดไฟอย่างปลอดภัย และ Name Plate ใช้ตรวจพิกัดและสั่งอะไหล่ให้ถูกต้อง",0],["mnt17","mnt","ผลวัดความต้านทานฉนวนของมอเตอร์ตัวเดิมลดลงต่อเนื่องในการตรวจแต่ละรอบ บ่งชี้สิ่งใดมากที่สุด",["แรงดันของระบบสูงขึ้น","มอเตอร์ทำงานดีขึ้น","เครื่องวัดเสียเท่านั้น","ฉนวนเริ่มเสื่อมหรือมีความชื้นและสิ่งสกปรกสะสม ควรวางแผนทำความสะอาด อบแห้ง หรือซ่อม"],3,"การดูแนวโน้ม (Trend) สำคัญกว่าค่าครั้งเดียว ค่าที่ลดลงต่อเนื่องเป็นสัญญาณเตือนล่วงหน้าก่อนฉนวนจะพังจนลัดวงจร",0],["pwr1","pwr","เหตุผลหลักที่ต้องส่งกำลังไฟฟ้าระยะไกลด้วยแรงดันสูงคือข้อใด",["แรงดันสูงทำให้ไม่ต้องใช้หม้อแปลง","เมื่อส่งกำลังเท่าเดิม แรงดันสูงทำให้กระแสต่ำ กำลังสูญเสีย I²R ในสายจึงลดลง","แรงดันสูงทำให้ความถี่คงที่","แรงดันสูงทำให้ไฟฟ้าเดินทางเร็วขึ้น"],1,"P = VI ถ้าแรงดันเพิ่ม 10 เท่า กระแสลดเหลือ 1/10 และกำลังสูญเสีย I²R ลดเหลือ 1/100 สายจึงเล็กลงได้และประหยัดกว่า",0],["pwr2","pwr","การเลือกระดับแรงดันของระบบส่งจ่ายไฟฟ้า พิจารณาจากปัจจัยใดเป็นหลัก",["จำนวนพนักงานในสถานีไฟฟ้า","สีของเสาไฟฟ้า","ชนิดของมิเตอร์ที่บ้านผู้ใช้ไฟ","ระยะทางที่ส่ง และปริมาณกำลังไฟฟ้าที่ต้องการส่ง"],3,"ส่งไกลและส่งกำลังมากต้องใช้แรงดันสูงขึ้นเพื่อลดการสูญเสียและแรงดันตก แต่ต้องชั่งน้ำหนักกับต้นทุนฉนวนและอุปกรณ์",0],["pwr3","pwr","ข้อได้เปรียบหลักของสถานีไฟฟ้าแบบ GIS (Gas Insulated Substation) เมื่อเทียบกับแบบ AIS (Air Insulated Substation) คือข้อใด",["ไม่ต้องใช้เบรกเกอร์","ไม่ต้องบำรุงรักษาเลยตลอดอายุ","ราคาก่อสร้างถูกกว่าหลายเท่า","ใช้พื้นที่น้อยกว่ามาก เหมาะกับเขตเมืองที่ที่ดินจำกัดและความต้องการไฟฟ้าสูง"],3,"GIS ใช้ก๊าซ SF₆ เป็นฉนวนในตู้โลหะปิด ทำให้ระยะห่างทางไฟฟ้าสั้นลงมาก แม้ราคาสูงกว่าแต่คุ้มในพื้นที่ที่ดินแพงหรือมีมลภาวะ",0],["pwr4","pwr","ก๊าซ SF₆ (ซัลเฟอร์เฮกซะฟลูออไรด์) ใช้ในเบรกเกอร์และ GIS เพราะคุณสมบัติใด",["เป็นฉนวนที่ดีและดับอาร์กได้ดีเยี่ยม","นำไฟฟ้าได้ดีมาก","ช่วยเพิ่มความถี่ของระบบ","ราคาถูกและเป็นมิตรต่อสิ่งแวดล้อมมาก"],0,"SF₆ ทนแรงดันได้สูงกว่าอากาศหลายเท่าและดับอาร์กได้เร็ว แต่เป็นก๊าซเรือนกระจกที่รุนแรงมาก จึงต้องควบคุมการรั่วไหลอย่างเข้มงวด",0],["pwr5","pwr","อุปกรณ์ Ring Main Unit (RMU) พบในระบบจำหน่ายแบบใด",["ระบบสายเคเบิลใต้ดินแบบวงรอบ (Ring) ที่จ่ายไฟได้จากสองทาง","ระบบสายอากาศเปลือยในชนบท","ระบบสายส่ง 500 kV ระหว่างประเทศ","ระบบไฟฟ้ากระแสตรงในรถยนต์"],0,"RMU เป็นชุดสวิตช์แรงสูงขนาดกะทัดรัดในระบบเคเบิลใต้ดิน ช่วยตัดแยกช่วงที่เสียแล้วจ่ายไฟจากอีกด้านของวงรอบได้",0],["pwr6","pwr","รูปคลื่นแรงดันอิมพัลส์ฟ้าผ่ามาตรฐาน (Standard Lightning Impulse) ตามมาตรฐาน IEC คือข้อใด",["8/20 µs","1.2/50 µs","10/350 µs","250/2500 µs"],1,"1.2/50 µs คือหน้าคลื่น 1.2 µs หางคลื่นลดเหลือครึ่งที่ 50 µs ส่วน 250/2500 µs คืออิมพัลส์สวิตชิ่ง และ 8/20 µs เป็นรูปคลื่น “กระแส” สำหรับทดสอบกับดักเสิร์จ",0],["pwr7","pwr","ปรากฏการณ์เฟอร์รันติ (Ferranti Effect) คือข้อใด",["แรงดันปลายสายสูงกว่าแรงดันต้นสาย เมื่อสายยาวจ่ายโหลดน้อยหรือไม่มีโหลด","กระแสหนาแน่นที่ผิวตัวนำเมื่อความถี่สูง","อากาศรอบสายแตกตัวจนมีเสียงและแสง","แรงดันตกเมื่อโหลดเพิ่มขึ้น"],0,"เกิดจากความจุไฟฟ้าระหว่างสายทำให้กระแสประจุไหลผ่านความเหนี่ยวนำของสาย จึงยกแรงดันปลายสายให้สูงขึ้น มักแก้ด้วย Shunt Reactor",0],["pwr8","pwr","โคโรนา (Corona) ในสายส่งแรงสูงคืออะไร และลดได้อย่างไร",["การที่สายหย่อน ลดได้โดยดึงสายให้ตึงขึ้น","อากาศรอบตัวนำแตกตัวเป็นไอออน ทำให้เกิดเสียง แสง และกำลังสูญเสีย ลดได้โดยใช้ตัวนำขนาดใหญ่ขึ้นหรือใช้ตัวนำควบ (Bundle Conductor)","ฉนวนลูกถ้วยแตก ลดได้โดยลดความถี่","กระแสไหลรั่วผ่านเสาลงดิน ลดได้โดยทาสีเสา"],1,"โคโรนาเกิดเมื่อสนามไฟฟ้าที่ผิวตัวนำสูงเกินความทนของอากาศ การเพิ่มรัศมีที่มีผลของตัวนำช่วยลดความเข้มสนามที่ผิว",0],["pwr9","pwr","ปรากฏการณ์ผิว (Skin Effect) ทำให้เกิดผลอย่างไรกับตัวนำ",["ผิวตัวนำร้อนกว่าแกนกลางเพราะแดดส่อง","กระแสตรงไหลเฉพาะแกนกลางตัวนำ","กระแสสลับหนาแน่นบริเวณผิวตัวนำ ทำให้ความต้านทานกระแสสลับสูงกว่าความต้านทานกระแสตรง","ตัวนำมีความต้านทานลดลงเมื่อความถี่สูงขึ้น"],2,"ยิ่งความถี่สูงหรือตัวนำใหญ่ ผลยิ่งมาก จึงนิยมใช้ตัวนำตีเกลียวหรือตัวนำกลวงในงานบางประเภท",0],["pwr10","pwr","สวิตช์ตัดตอน (Disconnecting Switch, DS) ในสถานีไฟฟ้าควรปลดเมื่อใด",["ขณะจ่ายโหลดเต็มพิกัด","หลังจากเบรกเกอร์ตัดวงจรแล้ว เมื่อไม่มีกระแสโหลดไหลผ่าน","เมื่อใดก็ได้เพราะดับอาร์กได้ดีกว่าเบรกเกอร์","ขณะเกิดการลัดวงจรเพื่อตัดฟอลต์"],1,"DS ไม่ได้ออกแบบให้ดับอาร์กจากกระแสโหลดหรือกระแสฟอลต์ มีไว้แยกวงจรให้เห็นจุดเปิดชัดเจนเพื่อความปลอดภัย ต้องให้เบรกเกอร์ตัดก่อนเสมอ",0],["pwr11","pwr","รีเลย์ระยะทาง (Distance Relay, 21) นิยมใช้ป้องกันอุปกรณ์ใด",["หม้อแปลงขนาดเล็กในบ้าน","สายส่งไฟฟ้า","หลอดไฟฟ้า","มอเตอร์ขนาดเล็ก"],1,"รีเลย์ระยะทางวัดอิมพีแดนซ์ (V/I) ซึ่งแปรตามระยะถึงจุดฟอลต์ จึงแบ่งโซนป้องกันตามความยาวสายส่งได้ ส่วนรีเลย์ 87 ใช้กับหม้อแปลงและบัส",0],["pwr12","pwr","ฟอลต์ชนิดใดเกิดบ่อยที่สุดในระบบส่งจ่ายไฟฟ้าเหนือดิน",["ฟอลต์สามเฟสสมดุล","ฟอลต์สองเฟสลงดิน","ฟอลต์ระหว่างสองเฟส","ฟอลต์เฟสเดียวลงดิน (Single Line-to-Ground)"],3,"ฟอลต์เฟสเดียวลงดินมีสัดส่วนราว 70–80% ของฟอลต์ทั้งหมด เช่น จากกิ่งไม้ สัตว์ หรือฉนวนวาบไฟ ส่วนฟอลต์สามเฟสเกิดน้อยที่สุดแต่รุนแรงที่สุด",0],["pwr13","pwr","รีโคลสเซอร์ (Recloser) ในระบบจำหน่ายทำหน้าที่ใด",["ตัดวงจรเมื่อเกิดฟอลต์ แล้วต่อกลับอัตโนมัติ เพื่อแก้ฟอลต์ชั่วคราวโดยไม่ต้องส่งช่างไป","ปรับแรงดันตามโหลด","ป้องกันฟ้าผ่าโดยตรง","วัดหน่วยไฟฟ้าของผู้ใช้"],0,"ฟอลต์ในสายอากาศส่วนใหญ่เป็นแบบชั่วคราว เช่น กิ่งไม้แตะ รีโคลสเซอร์จึงลองจ่ายไฟกลับตามจำนวนครั้งที่ตั้งไว้ ถ้ายังมีฟอลต์อยู่จะตัดค้าง (Lockout)",0],["pwr14","pwr","ระบบมีแรงดันฐาน 24 kV และกำลังฐาน 10 MVA อิมพีแดนซ์ฐาน (Z base) เท่ากับเท่าใด",["240 Ω","57.6 Ω","2.4 Ω","1.39 Ω"],1,"Z base = V²base/S base = (24 kV)²/10 MVA = 576/10 = 57.6 Ω",0],["pwr15","pwr","โหลดของสถานีไฟฟ้าแห่งหนึ่งมีค่าเฉลี่ย 600 kW และค่าสูงสุด 800 kW ตัวประกอบโหลด (Load Factor) เท่ากับเท่าใด",["1.33","0.75","0.60","0.80"],1,"Load Factor = โหลดเฉลี่ย ÷ โหลดสูงสุด = 600/800 = 0.75 ค่ายิ่งใกล้ 1 แสดงว่าใช้ระบบได้คุ้มค่า",0],["pwr16","pwr","การติดตั้งตัวเก็บประจุ (Capacitor Bank) ในระบบจำหน่าย มีประโยชน์หลักตามข้อใด",["ป้องกันการลัดวงจร","ใช้แทนหม้อแปลงจำหน่าย","เพิ่มความถี่ของระบบ","ปรับปรุงตัวประกอบกำลัง ลดกระแสในสาย ลดกำลังสูญเสีย และลดแรงดันตก"],3,"ตัวเก็บประจุจ่ายกำลังรีแอกทีฟให้โหลดเชิงเหนี่ยวนำแทนการดึงจากแหล่งจ่าย กระแสในสายจึงลดลง",0],["math1","math","ถังน้ำมันทรงกระบอก รัศมี 0.5 เมตร สูง 2 เมตร มีปริมาตรเท่าใด (ใช้ π ≈ 3.14)",["6.28 ลูกบาศก์เมตร","1.57 ลูกบาศก์เมตร","0.785 ลูกบาศก์เมตร","3.14 ลูกบาศก์เมตร"],1,"V = πr²h = 3.14 × 0.5² × 2 = 3.14 × 0.25 × 2 = 1.57 ลบ.ม. (เท่ากับ 1,570 ลิตร)",0],["math2","math","ระยะ 2.5 นิ้ว เท่ากับกี่มิลลิเมตร",["63.5 มม.","50.8 มม.","6.35 มม.","25 มม."],0,"1 นิ้ว = 25.4 มม. → 2.5 × 25.4 = 63.5 มม.",0],["math3","math","มอเตอร์ขนาด 5 แรงม้า (hp) มีกำลังประมาณกี่กิโลวัตต์",["0.75 kW","5 kW","6.7 kW","3.73 kW"],3,"1 hp ≈ 746 W → 5 × 746 = 3,730 W ≈ 3.73 kW",0],["math4","math","บันไดยาว 5 เมตร พิงกำแพง ตีนบันไดห่างจากกำแพง 3 เมตร ปลายบันไดสูงจากพื้นกี่เมตร",["4 เมตร","8 เมตร","3.5 เมตร","2 เมตร"],0,"ทฤษฎีพีทาโกรัส: สูง = √(5² − 3²) = √(25 − 9) = √16 = 4 ม.",0],["math5","math","เฟืองขับมี 20 ฟัน หมุน 1,200 รอบ/นาที ขับเฟืองตามที่มี 60 ฟัน เฟืองตามหมุนกี่รอบ/นาที",["1,200 รอบ/นาที","400 รอบ/นาที","600 รอบ/นาที","3,600 รอบ/นาที"],1,"จำนวนฟัน × รอบ เท่ากันทั้งสองเฟือง: 20 × 1,200 = 60 × N → N = 400 รอบ/นาที (เฟืองใหญ่หมุนช้ากว่า)",0],["math6","math","มู่เล่ขับเส้นผ่านศูนย์กลาง 10 ซม. หมุน 1,450 รอบ/นาที ขับมู่เล่ตามขนาด 29 ซม. ด้วยสายพาน มู่เล่ตามหมุนกี่รอบ/นาที",["290 รอบ/นาที","4,205 รอบ/นาที","145 รอบ/นาที","500 รอบ/นาที"],3,"D1 × N1 = D2 × N2 → 10 × 1,450 = 29 × N2 → N2 = 14,500/29 = 500 รอบ/นาที",0],["math7","math","สกรูมีระยะพิทช์ 1.25 มม. หมุน 16 รอบ จะเคลื่อนที่ไปกี่มิลลิเมตร",["16 มม.","12.8 มม.","17.25 มม.","20 มม."],3,"ระยะเลื่อน = พิทช์ × จำนวนรอบ = 1.25 × 16 = 20 มม. (สกรูเกลียวเดี่ยว)",0],["math8","math","ลวดตัวนำทรงกลมเส้นผ่านศูนย์กลาง 2 มม. มีพื้นที่หน้าตัดประมาณเท่าใด (π ≈ 3.14)",["12.56 ตร.มม.","6.28 ตร.มม.","2 ตร.มม.","3.14 ตร.มม."],3,"A = πd²/4 = 3.14 × 4/4 = 3.14 ตร.มม. (หรือ πr² โดย r = 1 มม.)",0],["math9","math","อุณหภูมิ 77°F เท่ากับกี่องศาเซลเซียส",["15°C","45°C","25°C","35°C"],2,"°C = (°F − 32) × 5/9 = (77 − 32) × 5/9 = 45 × 5/9 = 25°C",0],["math10","math","มอเตอร์เหนี่ยวนำ 4 ขั้ว ใช้กับไฟ 50 Hz มีความเร็วซิงโครนัสเท่าใด",["750 รอบ/นาที","1,500 รอบ/นาที","1,000 รอบ/นาที","3,000 รอบ/นาที"],1,"Ns = 120f/P = 120 × 50/4 = 1,500 รอบ/นาที (ความเร็วจริงของโรเตอร์จะต่ำกว่าเล็กน้อยเพราะสลิป)",0],["math11","math","ค่า 0.0047 MΩ เท่ากับกี่โอห์ม",["47 Ω","470 Ω","4,700 Ω","47,000 Ω"],2,"1 MΩ = 1,000,000 Ω → 0.0047 × 1,000,000 = 4,700 Ω (หรือ 4.7 kΩ)",0],["office1","office","ใน Microsoft Word ปุ่มลัดใดใช้เปิดหน้าต่าง “แทนที่ (Replace)” เพื่อแก้คำที่ผิดทุกจุดในครั้งเดียว",["Ctrl + H","Ctrl + R","Ctrl + G","Ctrl + F"],0,"Ctrl + H = แทนที่ · Ctrl + F = ค้นหา · Ctrl + R = จัดชิดขวา · Ctrl + G = ไปยังหน้าที่กำหนด (Go To)",0],["office2","office","ใน Microsoft Word ต้องการตั้งหน้ากระดาษเป็นแนวนอน ต้องเลือกคำสั่งใด",["Layout → Orientation → Landscape","Layout → Margins → Landscape","Insert → Page → Landscape","Layout → Orientation → Portrait"],0,"Orientation คือการวางแนวกระดาษ Landscape = แนวนอน, Portrait = แนวตั้ง ส่วน Margins คือระยะขอบกระดาษ",0],["office3","office","การทำจดหมายเวียน (Mail Merge) ใน Microsoft Word ใช้สำหรับงานใด",["สร้างเอกสารเนื้อหาเดียวกันหลายฉบับที่ต่างกันบางส่วน เช่น ชื่อและที่อยู่ผู้รับ","ส่งอีเมลจากในโปรแกรม Word โดยตรงเท่านั้น","ตรวจคำสะกดในเอกสาร","รวมไฟล์ Word หลายไฟล์เป็นไฟล์เดียว"],0,"Mail Merge ดึงข้อมูลจากรายการ เช่น ตาราง Excel มาเติมลงในเอกสารต้นแบบ ได้เอกสารหลายฉบับในครั้งเดียว",0],["office4","office","ใน Microsoft Word ปุ่มลัดใดใช้ขึ้นหน้าใหม่ (Page Break) ทันที",["Ctrl + Shift + N","Ctrl + Enter","Alt + Enter","Shift + Enter"],1,"Ctrl + Enter แทรกตัวแบ่งหน้า ส่วน Shift + Enter เป็นการขึ้นบรรทัดใหม่โดยไม่ขึ้นย่อหน้าใหม่",0],["office5","office","ถ้าต้องการให้ผู้ตรวจเห็นทุกจุดที่มีการแก้ไขเอกสาร Word ควรใช้คำสั่งใด",["Review → Track Changes","Insert → Comment ทุกบรรทัด","Home → Format Painter","File → Save As PDF"],0,"Track Changes บันทึกการเพิ่ม ลบ และแก้ไขทุกจุด ผู้ตรวจเลือกยอมรับหรือปฏิเสธทีละจุดได้",0],["office6","office","ใน Microsoft Excel เซลล์แสดงค่า ##### ทั้งที่สูตรถูกต้อง ควรแก้ไขอย่างไร",["เปลี่ยนแบบอักษร","ขยายความกว้างของคอลัมน์","เพิ่มความสูงของแถว","แก้ไขสูตรใหม่ทั้งหมด"],1,"##### หมายถึงคอลัมน์แคบเกินกว่าจะแสดงตัวเลขหรือวันที่ ขยายคอลัมน์ก็แสดงได้ตามปกติ",0],["office7","office","ใน Microsoft Excel ข้อผิดพลาด #REF! เกิดจากสาเหตุใด",["พิมพ์ชื่อฟังก์ชันผิด","สูตรอ้างอิงเซลล์ที่ไม่มีอยู่แล้ว เช่น เซลล์หรือแถวที่อ้างถึงถูกลบไป","หารด้วยศูนย์","คอลัมน์แคบเกินไป"],1,"#REF! = อ้างอิงไม่ถูกต้อง · #DIV/0! = หารด้วยศูนย์ · #NAME? = ชื่อฟังก์ชันหรือชื่อช่วงผิด · ##### = คอลัมน์แคบ",0],["office8","office","เซลล์ C2 มีสูตร =B2*$E$1 ถ้าคัดลอกไปวางที่ C3 สูตรใน C3 จะเป็นอย่างไร",["=B3*$E$2","=B3*$E$1","=B2*$E$1","=C3*$F$1"],1,"เครื่องหมาย $ ล็อกการอ้างอิงแบบสัมบูรณ์ $E$1 จึงไม่เปลี่ยน ส่วน B2 เป็นการอ้างอิงแบบสัมพัทธ์ เลื่อนลง 1 แถวจึงเป็น B3",0],["office9","office","สูตร =COUNTIF(A1:A10,\">50\") ใน Excel ให้ผลลัพธ์เป็นอะไร",["ค่าเฉลี่ยของ A1:A10","จำนวนเซลล์ใน A1:A10 ที่มีค่ามากกว่า 50","ค่าที่มากที่สุดใน A1:A10","ผลรวมของค่าที่มากกว่า 50"],1,"COUNTIF นับจำนวนเซลล์ตามเงื่อนไข ถ้าต้องการรวมค่าตามเงื่อนไขใช้ SUMIF",0],["office10","office","ถ้า B2 = 49 สูตร =IF(B2>=50,\"ผ่าน\",\"ไม่ผ่าน\") จะแสดงผลอะไร",["49","ไม่ผ่าน","FALSE","ผ่าน"],1,"49 ไม่มากกว่าหรือเท่ากับ 50 เงื่อนไขจึงเป็นเท็จ IF จึงคืนค่าส่วนที่สามคือ “ไม่ผ่าน”",0],["office11","office","ถ้า A1 = 5, A2 = 10 และ A3 เป็นข้อความ “abc” สูตร =SUM(A1:A3) ให้ผลเท่าใด",["5","15","0","#VALUE!"],1,"SUM ข้ามเซลล์ที่เป็นข้อความโดยอัตโนมัติ จึงได้ 5 + 10 = 15 (แต่ถ้าเขียน =A1+A2+A3 จะได้ #VALUE!)",0],["office12","office","ฟังก์ชัน VLOOKUP ใน Excel ใช้ทำอะไร",["รวมข้อมูลหลายชีตเป็นชีตเดียว","ค้นหาค่าในคอลัมน์แรกของตาราง แล้วดึงค่าจากคอลัมน์ที่กำหนดในแถวเดียวกัน","เรียงข้อมูลจากน้อยไปมาก","นับจำนวนเซลล์ที่ว่าง"],1,"ตัวอย่าง =VLOOKUP(รหัส, ตาราง, 3, FALSE) หาค่ารหัสในคอลัมน์แรก แล้วคืนค่าคอลัมน์ที่ 3 ใช้ FALSE เมื่อต้องการค่าที่ตรงกันพอดี",0],["office13","office","ต้องการให้แถวหัวตารางแสดงค้างไว้ตลอดเวลาเลื่อนดูข้อมูลลงด้านล่างใน Excel ควรใช้คำสั่งใด",["View → Freeze Panes","Insert → Table","Home → Merge & Center","Data → Sort"],0,"Freeze Panes ตรึงแถวหรือคอลัมน์ไว้ ไม่ให้เลื่อนหายไปเมื่อดูข้อมูลส่วนอื่น",0],["office14","office","สูตร =AVERAGE(10,20,30,40) ให้ผลลัพธ์เท่าใด",["10","100","25","40"],2,"ค่าเฉลี่ย = (10 + 20 + 30 + 40) ÷ 4 = 100 ÷ 4 = 25",0],["office15","office","ใน Microsoft PowerPoint ปุ่มใดใช้เริ่มนำเสนอตั้งแต่สไลด์แรก",["F5","Shift + F5","F7","Ctrl + M"],0,"F5 เริ่มจากสไลด์แรก · Shift + F5 เริ่มจากสไลด์ปัจจุบัน · F7 ตรวจคำสะกด · Ctrl + M เพิ่มสไลด์ใหม่",0],["office16","office","ใน PowerPoint ถ้าต้องการเปลี่ยนแบบอักษรและโลโก้ที่มุมสไลด์ของทุกสไลด์พร้อมกัน ควรแก้ที่ใด",["Notes Page","Reading View","Slide Sorter","Slide Master (ต้นแบบสไลด์)"],3,"Slide Master เป็นต้นแบบที่ทุกสไลด์ใช้ร่วมกัน แก้ที่เดียวมีผลทุกสไลด์ที่ใช้เค้าโครงนั้น",0],["office17","office","ใน PowerPoint ข้อใดอธิบายความต่างระหว่าง Transition กับ Animation ได้ถูกต้อง",["Transition ใช้กับรูปภาพ ส่วน Animation ใช้กับข้อความเท่านั้น","Animation ใช้ได้เฉพาะสไลด์แรก","Transition คือเอฟเฟกต์ตอนเปลี่ยนสไลด์ ส่วน Animation คือการเคลื่อนไหวของวัตถุภายในสไลด์","ทั้งสองอย่างคือสิ่งเดียวกัน"],2,"Transition ทำงานระหว่างสไลด์ ส่วน Animation ทำให้ข้อความ รูป หรือวัตถุในสไลด์ปรากฏ เคลื่อนที่ หรือหายไป",0]];
+const SECS = [
+  {id:'mea', name:'ความรู้เกี่ยวกับ กฟน.', g:0},
+  {id:'apt', name:'Aptitude Test (คณิต ตรรกะ การอ่าน)', g:0},
+  {id:'sjt', name:'สมรรถนะ ค่านิยม และ Managerial Skills', g:0},
+  {id:'digi', name:'Digital Literacy และนวัตกรรม', g:0},
+  {id:'eng', name:'ภาษาอังกฤษ', g:0},
+  {id:'elec', name:'หลักไฟฟ้าเบื้องต้น', g:1},
+  {id:'ckt', name:'วงจรไฟฟ้าและการติดตั้ง', g:1},
+  {id:'calc', name:'คำนวณวงจรไฟฟ้าและอิเล็กทรอนิกส์', g:1},
+  {id:'tx', name:'หม้อแปลงไฟฟ้า', g:1},
+  {id:'mnt', name:'ซ่อมบำรุงและความปลอดภัย', g:1},
+  {id:'pwr', name:'ระบบไฟฟ้ากำลัง', g:1},
+  {id:'math', name:'คณิตศาสตร์ช่าง', g:1},
+  {id:'office', name:'Microsoft Office', g:1}
+];
+const GROUPS = ['ความรู้ทั่วไป','วิชาเฉพาะตำแหน่ง'];
+const GCOL = ['var(--blue)','var(--cu)'];
+const SM = Object.fromEntries(SECS.map(s => [s.id, s]));
+const Q = RAW.map(r => ({id:r[0], s:r[1], q:r[2], c:r[3], a:r[4], e:r[5], f:r[6]}));
+const QM = Object.fromEntries(Q.map(x => [x.id, x]));
+const LET = ['ก','ข','ค','ง'];
+const KEY = 'mea-tech3-quiz-v1';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+
+function load(){
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch(e) {}
+  const base = {st:{}, bm:[], hist:[], set:{shuf:true, big:false}, cur:null, last:null};
+  if (!d || typeof d !== 'object') return base;
+  const out = Object.assign(base, d);
+  out.set = Object.assign({shuf:true, big:false}, d.set || {});
+  out.bm = (out.bm || []).filter(id => QM[id]);
+  if (out.cur && !(out.cur.ids || []).every(id => QM[id])) out.cur = null;
+  if (out.last && !(out.last.ids || []).every(id => QM[id])) out.last = null;
+  return out;
+}
+let S = load();
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} }
+function shuffle(a){ for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function toast(msg){ const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => t.hidden = true, 2400); }
+function fmt(sec){ sec = Math.max(0, Math.round(sec)); const m = Math.floor(sec / 60), s = sec % 60; return m + ':' + String(s).padStart(2, '0'); }
+function dur(sec){ sec = Math.round(sec); const m = Math.floor(sec / 60), s = sec % 60; return m ? m + ' นาที' + (s ? ' ' + s + ' วินาที' : '') : s + ' วินาที'; }
+
+/* ---------- stats ---------- */
+function rec(id, ok){ const r = S.st[id] || {n:0, k:0, l:0}; r.n++; if (ok) r.k++; r.l = ok ? 1 : 0; S.st[id] = r; }
+function secStats(ids){
+  let done = 0, mast = 0, wrong = 0;
+  ids.forEach(id => { const r = S.st[id]; if (r){ done++; if (r.l) mast++; else wrong++; } });
+  return {done, mast, wrong, total: ids.length};
+}
+const wrongIds = () => Q.filter(x => S.st[x.id] && !S.st[x.id].l).map(x => x.id);
+
+/* ---------- home ---------- */
+function drawGauge(p){
+  const g = $('gauge'), cx = 120, cy = 122, r = 96;
+  let ticks = '';
+  for (let i = 0; i <= 10; i++){
+    const a = Math.PI * (1 - i / 10), r1 = i % 5 ? 84 : 78;
+    ticks += `<line x1="${(cx + r1 * Math.cos(a)).toFixed(1)}" y1="${(cy - r1 * Math.sin(a)).toFixed(1)}" x2="${(cx + 90 * Math.cos(a)).toFixed(1)}" y2="${(cy - 90 * Math.sin(a)).toFixed(1)}" stroke="#7d858f" stroke-width="${i % 5 ? 1.5 : 2.5}"/>`;
+  }
+  const L = Math.PI * r, ang = -90 + 180 * p;
+  g.innerHTML = `<path d="M${cx - r} ${cy} A${r} ${r} 0 0 1 ${cx + r} ${cy}" fill="none" stroke="#323840" stroke-width="12" stroke-linecap="round"/>
+    <path d="M${cx - r} ${cy} A${r} ${r} 0 0 1 ${cx + r} ${cy}" fill="none" stroke="#e5904f" stroke-width="12" stroke-linecap="round" stroke-dasharray="${L.toFixed(1)}" stroke-dashoffset="${(L * (1 - p)).toFixed(1)}"/>
+    ${ticks}
+    <text x="${cx - r}" y="${cy + 17}" text-anchor="middle" fill="#a9b0b8" font-size="11" font-family="IBM Plex Mono,monospace">0</text>
+    <text x="${cx + r}" y="${cy + 17}" text-anchor="middle" fill="#a9b0b8" font-size="11" font-family="IBM Plex Mono,monospace">100</text>
+    <g id="needle" style="transform-origin:${cx}px ${cy}px;transform:rotate(${drawGauge.prev ?? -90}deg);transition:transform .9s cubic-bezier(.3,1.4,.5,1)">
+      <path d="M${cx - 3} ${cy} L${cx} ${cy - 80} L${cx + 3} ${cy} Z" fill="#f2f2f0"/>
+    </g>
+    <circle cx="${cx}" cy="${cy}" r="8" fill="#e5904f"/><circle cx="${cx}" cy="${cy}" r="3" fill="#1d2127"/>`;
+  drawGauge.prev = ang;
+  requestAnimationFrame(() => requestAnimationFrame(() => { const nd = $('needle'); if (nd) nd.style.transform = `rotate(${ang}deg)`; }));
+}
+function renderHome(){
+  const all = secStats(Q.map(x => x.id));
+  const p = Q.length ? all.mast / Q.length : 0;
+  drawGauge(p);
+  $('gPct').textContent = Math.round(p * 100) + '%';
+  $('gCap').textContent = `ตอบถูกแล้ว ${all.mast} จาก ${Q.length} ข้อ`;
+  $('sDone').textContent = all.done;
+  let n = 0, k = 0; Object.values(S.st).forEach(r => { n += r.n; k += r.k; });
+  $('sAcc').textContent = n ? Math.round(k / n * 100) + '%' : '–';
+  $('sWrong').textContent = all.wrong;
+  const w = all.wrong;
+  $('aWrong').disabled = !w; $('aWrongS').textContent = w ? `${w} ข้อที่ตอบผิดล่าสุด` : 'ยังไม่มีข้อที่ผิด';
+  const b = S.bm.length;
+  $('aMark').disabled = !b; $('aMarkS').textContent = b ? `${b} ข้อที่เก็บไว้ดูซ้ำ` : 'ยังไม่มีบุ๊กมาร์ก';
+  const c = S.cur;
+  $('resume').hidden = !(c && !c.done);
+  if (c && !c.done){
+    const answered = Object.keys(c.ans).length;
+    $('resumeText').innerHTML = `<b>ทำค้างไว้:</b> ${esc(c.title)} · ตอบแล้ว <span class="num">${answered}/${c.ids.length}</span> ข้อ`;
+  }
+  $('groups').innerHTML = GROUPS.map((gn, gi) => {
+    const secs = SECS.filter(s => s.g === gi);
+    const ids = Q.filter(x => SM[x.s].g === gi).map(x => x.id);
+    return `<h2>${gn} <span class="num">${ids.length} ข้อ</span></h2><div class="secs">` + secs.map(s => {
+      const sids = Q.filter(x => x.s === s.id).map(x => x.id), st = secStats(sids);
+      const pc = st.total ? Math.round(st.mast / st.total * 100) : 0;
+      const acc = st.done ? `ถูก ${Math.round(st.mast / st.done * 100)}%` : 'ยังไม่เริ่ม';
+      return `<button class="sec" data-sec="${s.id}" style="--c:${GCOL[gi]}"><span class="t">${esc(s.name)}</span>
+        <span class="m"><span class="num">ทำแล้ว ${st.done}/${st.total}</span><span>${acc}</span></span>
+        <span class="bar" aria-hidden="true"><i style="width:${pc}%"></i></span></button>`;
+    }).join('') + '</div>';
+  }).join('');
+  $('hist').innerHTML = S.hist.length ? S.hist.slice(0, 6).map(h => {
+    const d = new Date(h.d);
+    return `<div class="hrow"><span>${esc(h.t)}<br><span class="small muted">${d.toLocaleDateString('th-TH', {day:'numeric', month:'short', year:'2-digit'})} · ${dur(h.sec)}</span></span><span class="sc">${h.k}/${h.n}<br><span class="small muted">${Math.round(h.k / h.n * 100)}%</span></span></div>`;
+  }).join('') : '<div class="empty">ยังไม่มีผลสอบจำลอง ลองกด “จำลองสอบ” ด้านบน</div>';
+  $('oShuf').setAttribute('aria-checked', S.set.shuf);
+  $('oBig').setAttribute('aria-checked', S.set.big);
+}
+
+/* ---------- sessions ---------- */
+function perm(q){ const p = [0,1,2,3]; return (S.set.shuf && !q.f) ? shuffle(p) : p; }
+function start(mode, ids, title, opt = {}){
+  if (!ids.length){ toast('ไม่มีข้อสอบในชุดนี้'); return; }
+  const order = {}; ids.forEach(id => order[id] = perm(QM[id]));
+  S.cur = {mode, ids, title, idx: opt.idx || 0, ans: opt.ans || {}, order: opt.order || order, t0: Date.now(), limit: opt.limit || 0, flag: {}, done: false, scope: opt.scope || ''};
+  save(); go('quiz', true);
+}
+function startSection(sid){
+  const ids = Q.filter(x => x.s === sid).map(x => x.id);
+  let idx = ids.findIndex(id => !S.st[id]); if (idx < 0) idx = 0;
+  start('practice', ids, SM[sid].name, {idx});
+}
+
+/* ---------- quiz ---------- */
+let tick = null;
+function remaining(){ const c = S.cur; return c.limit ? c.limit - (Date.now() - c.t0) / 1000 : 0; }
+function runClock(){
+  clearInterval(tick);
+  const c = S.cur, el = $('qClock');
+  if (!c || c.mode !== 'exam' || !c.limit){ el.hidden = true; return; }
+  el.hidden = false;
+  const up = () => {
+    const r = remaining();
+    el.textContent = fmt(r);
+    el.classList.toggle('low', r < 60);
+    if (r <= 0){ clearInterval(tick); submitExam(true); }
+  };
+  up(); tick = setInterval(up, 1000);
+}
+function renderQuiz(){
+  const c = S.cur; if (!c){ go('home'); return; }
+  const n = c.ids.length; c.idx = Math.min(Math.max(c.idx, 0), n - 1);
+  const id = c.ids[c.idx], q = QM[id], p = c.order[id] || [0,1,2,3];
+  const chosen = c.ans[id];
+  const reveal = c.mode === 'review' || (c.mode === 'practice' && chosen != null);
+  const modeName = {practice:'ฝึกทำ', exam:'จำลองสอบ', review:'ดูเฉลย'}[c.mode];
+  $('qTitle').textContent = c.title;
+  $('qCount').textContent = c.mode === 'exam' ? `ข้อ ${c.idx + 1}/${n}` : `${modeName} · ข้อ ${c.idx + 1}/${n}`;
+  $('qProg').style.width = ((c.mode === 'exam' ? Object.keys(c.ans).length : c.idx + 1) / n * 100) + '%';
+  const mk = S.bm.includes(id);
+  $('qMark').setAttribute('aria-pressed', mk);
+  $('qMark').querySelector('path').setAttribute('fill', mk ? 'currentColor' : 'none');
+  const sec = SM[q.s];
+  let h = `<span class="tag" style="--c:${GCOL[sec.g]}"><i></i>${esc(sec.name)}</span>
+    <p class="qtext"><span class="qno">${c.idx + 1}.</span>${esc(q.q)}</p><div class="chs" role="group" aria-label="ตัวเลือก">`;
+  p.forEach((oi, pos) => {
+    let cls = 'ch';
+    if (reveal){
+      if (oi === q.a) cls += ' right';
+      else if (oi === chosen) cls += ' wrong';
+      else cls += ' dim';
+    } else if (oi === chosen) cls += ' sel';
+    h += `<button class="${cls}" data-o="${oi}" ${reveal ? 'disabled' : ''} aria-pressed="${oi === chosen}"><span class="bub">${LET[pos]}</span><span class="tx">${esc(q.c[oi])}</span></button>`;
+  });
+  h += '</div>';
+  if (reveal){
+    const ok = chosen === q.a, pos = p.indexOf(q.a);
+    const verdict = chosen == null ? 'ไม่ได้ตอบข้อนี้' : ok ? '✓ ถูกต้อง' : '✗ ยังไม่ถูก';
+    h += `<div class="exp ${ok ? 'ok' : 'no'}" id="expBox"><p class="v">${verdict}</p>
+      ${ok ? '' : `<p>คำตอบที่ถูก: <b>${LET[pos]}. ${esc(q.c[q.a])}</b></p>`}<p>${esc(q.e)}</p></div>`;
+  }
+  $('qBody').innerHTML = h;
+  renderFoot();
+  if (!$('gridPanel').hidden) renderGrid();
+}
+function renderFoot(confirming){
+  const c = S.cur, n = c.ids.length, last = c.idx === n - 1, id = c.ids[c.idx];
+  const prev = `<button class="btn ghost" id="fPrev" ${c.idx === 0 ? 'disabled' : ''}>ก่อนหน้า</button>`;
+  let h = '';
+  if (confirming){
+    const blank = n - Object.keys(c.ans).length;
+    h = `<div class="confirm"><p>${blank ? `ยังไม่ได้ตอบ <b class="num">${blank}</b> ข้อ ` : ''}ส่งข้อสอบเลยไหม</p><button class="btn cu sm" id="fSubmitYes">ส่งข้อสอบ</button><button class="btn ghost sm" id="fSubmitNo">ทำต่อ</button></div>`;
+  } else if (c.mode === 'exam'){
+    h = prev + `<span class="grow"></span>` + (last ? `<button class="btn cu" id="fSubmit">ส่งข้อสอบ</button>` : `<button class="btn ghost sm" id="fSubmit">ส่ง</button><button class="btn" id="fNext">ถัดไป</button>`);
+  } else if (c.mode === 'practice'){
+    const answered = c.ans[id] != null;
+    h = prev + `<span class="grow"></span>` + (last ? `<button class="btn ${answered ? 'cu' : 'ghost'}" id="fEnd">ดูสรุป</button>` : `<button class="btn ${answered ? '' : 'ghost'}" id="fNext">${answered ? 'ข้อถัดไป' : 'ข้าม'}</button>`);
+  } else {
+    h = prev + `<span class="grow"></span>` + (last ? `<button class="btn cu" id="fBack">กลับไปหน้าสรุป</button>` : `<button class="btn" id="fNext">ถัดไป</button>`);
+  }
+  $('qFoot').innerHTML = h;
+}
+function renderGrid(){
+  const c = S.cur;
+  const review = c.mode === 'review', prac = c.mode === 'practice';
+  $('gridLegend').innerHTML = review || prac
+    ? '<span>เขียว = ถูก</span><span>แดง = ผิด</span><span>ขอบส้ม = ข้อปัจจุบัน</span>'
+    : '<span>ทึบ = ตอบแล้ว</span><span>ขอบทอง = ติดธงไว้ดูอีกครั้ง</span><span>ขอบส้ม = ข้อปัจจุบัน</span>';
+  $('gridBox').innerHTML = c.ids.map((id, i) => {
+    const a = c.ans[id]; let cls = 'gb';
+    if (review || prac){ if (a != null) cls += a === QM[id].a ? ' r' : ' w'; }
+    else { if (a != null) cls += ' on'; if (c.flag[id]) cls += ' flag'; }
+    if (i === c.idx) cls += ' cur';
+    return `<button class="${cls}" data-i="${i}" aria-label="ข้อ ${i + 1}">${i + 1}</button>`;
+  }).join('');
+}
+function choose(oi){
+  const c = S.cur, id = c.ids[c.idx], q = QM[id];
+  if (c.mode === 'review') return;
+  if (c.mode === 'practice'){
+    if (c.ans[id] != null) return;
+    c.ans[id] = oi; rec(id, oi === q.a); save(); renderQuiz();
+    const box = $('expBox');
+    if (box){ const r = box.getBoundingClientRect(); if (r.bottom > innerHeight - 90) box.scrollIntoView({block:'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); }
+  } else {
+    c.ans[id] = oi; save(); renderQuiz();
+  }
+}
+function move(d){
+  const c = S.cur, ni = c.idx + d;
+  if (ni < 0 || ni >= c.ids.length) return;
+  c.idx = ni; save(); renderQuiz(); scrollTo(0, 0);
+}
+function finishPractice(){
+  const c = S.cur;
+  const ids = c.ids.filter(id => c.ans[id] != null);
+  if (!ids.length){ c.done = true; S.cur = null; save(); go('home'); return; }
+  c.done = true;
+  S.last = {title: c.title, mode: 'practice', ids: c.ids, ans: c.ans, order: c.order, sec: (Date.now() - c.t0) / 1000};
+  S.cur = null; save(); go('result');
+}
+function submitExam(auto){
+  const c = S.cur; if (!c || c.done) return;
+  let k = 0;
+  c.ids.forEach(id => { const a = c.ans[id]; if (a != null){ const ok = a === QM[id].a; rec(id, ok); if (ok) k++; } });
+  const sec = Math.min((Date.now() - c.t0) / 1000, c.limit || Infinity);
+  S.hist.unshift({d: Date.now(), t: c.title, n: c.ids.length, k, sec});
+  S.hist = S.hist.slice(0, 30);
+  S.last = {title: c.title, mode: 'exam', ids: c.ids, ans: c.ans, order: c.order, sec, scope: c.scope};
+  c.done = true; S.cur = null; save();
+  if (auto) toast('หมดเวลา ระบบส่งข้อสอบให้อัตโนมัติ');
+  go('result');
+}
+
+/* ---------- result ---------- */
+function renderResult(){
+  const L = S.last; if (!L){ go('home'); return; }
+  const total = L.mode === 'exam' ? L.ids.length : L.ids.filter(id => L.ans[id] != null).length;
+  const k = L.ids.filter(id => L.ans[id] === QM[id].a).length;
+  $('rTitle').textContent = (L.mode === 'exam' ? 'ผลสอบ · ' : 'สรุปการฝึก · ') + L.title;
+  $('rScore').textContent = `${k}/${total}`;
+  $('rPct').textContent = total ? Math.round(k / total * 100) + '%' : '–';
+  const blank = L.ids.length - Object.keys(L.ans).length;
+  $('rMeta').textContent = `ใช้เวลา ${dur(L.sec)}` + (L.mode === 'exam' && blank ? ` · ไม่ได้ตอบ ${blank} ข้อ` : '');
+  const by = {};
+  L.ids.forEach(id => { if (L.mode !== 'exam' && L.ans[id] == null) return; const s = QM[id].s; by[s] = by[s] || {n:0, k:0}; by[s].n++; if (L.ans[id] === QM[id].a) by[s].k++; });
+  $('rRows').innerHTML = SECS.filter(s => by[s.id]).map(s => {
+    const b = by[s.id], pc = Math.round(b.k / b.n * 100);
+    return `<div class="rrow" style="--c:${pc >= 60 ? 'var(--ok)' : 'var(--bad)'}"><span>${esc(s.name)}</span><span class="n">${b.k}/${b.n}</span><span class="bar"><i style="width:${pc}%"></i></span></div>`;
+  }).join('');
+  const wrong = L.ids.filter(id => L.ans[id] !== QM[id].a && (L.mode === 'exam' || L.ans[id] != null));
+  $('rWrong').disabled = !wrong.length;
+  $('rWrong').textContent = wrong.length ? `ดูเฉลยข้อที่ผิด (${wrong.length})` : 'ไม่มีข้อที่ผิด';
+}
+function review(onlyWrong){
+  const L = S.last;
+  const ids = onlyWrong ? L.ids.filter(id => L.ans[id] !== QM[id].a && (L.mode === 'exam' || L.ans[id] != null)) : L.ids;
+  S.cur = {mode: 'review', ids, title: L.title, idx: 0, ans: L.ans, order: L.order, t0: Date.now(), limit: 0, flag: {}, done: false};
+  save(); go('quiz', true);
+}
+
+/* ---------- exam setup ---------- */
+const X = {scope: 'all', n: 40, t: 1};
+function pool(){ return Q.filter(x => X.scope === 'all' || String(SM[x.s].g) === X.scope).map(x => x.id); }
+function renderSetup(){
+  ['xScope','xN','xT'].forEach(gid => $(gid).querySelectorAll('button').forEach(b => {
+    const v = b.dataset.v, cur = gid === 'xScope' ? X.scope : gid === 'xN' ? String(X.n) : String(X.t);
+    b.setAttribute('aria-pressed', v === cur);
+  }));
+  const pl = pool().length, n = Math.min(X.n, pl);
+  $('xInfo').textContent = `สุ่ม ${n} ข้อจากคลัง ${pl} ข้อ` + (X.t ? ` · เวลา ${n} นาที` : ' · ไม่จับเวลา') + ' · ระหว่างทำจะยังไม่เห็นเฉลย';
+}
+function startExam(){
+  const pl = pool();
+  // สุ่มแบบกระจายทุกหมวดตามสัดส่วน
+  const bySec = {}; pl.forEach(id => (bySec[QM[id].s] = bySec[QM[id].s] || []).push(id));
+  const n = Math.min(X.n, pl.length); let pick = [];
+  const secs = Object.keys(bySec);
+  secs.forEach(s => { const take = Math.floor(n * bySec[s].length / pl.length); pick.push(...shuffle(bySec[s].slice()).slice(0, take)); });
+  const rest = shuffle(pl.filter(id => !pick.includes(id)));
+  pick.push(...rest.slice(0, n - pick.length));
+  // เรียงตามหมวดแบบข้อสอบจริง แล้วสุ่มภายในหมวด
+  const so = Object.fromEntries(SECS.map((s, i) => [s.id, i]));
+  pick = shuffle(pick).sort((a, b) => so[QM[a].s] - so[QM[b].s]);
+  const scopeName = X.scope === 'all' ? 'ทุกหมวด' : GROUPS[+X.scope];
+  start('exam', pick, `จำลองสอบ${X.scope === 'all' ? '' : ' ' + scopeName} ${n} ข้อ`, {limit: X.t ? n * 60 : 0, scope: X.scope});
+}
+
+/* ---------- routing ---------- */
+const VIEWS = ['home','setup','quiz','result'];
+function show(v){
+  if (!VIEWS.includes(v)) v = 'home';
+  if (v === 'quiz' && !S.cur) v = 'home';
+  if (v === 'result' && !S.last) v = 'home';
+  VIEWS.forEach(x => $('v-' + x).hidden = x !== v);
+  if (v !== 'quiz'){ clearInterval(tick); $('gridPanel').hidden = true; }
+  if (v === 'home') renderHome();
+  if (v === 'setup') renderSetup();
+  if (v === 'quiz'){ renderQuiz(); runClock(); }
+  if (v === 'result') renderResult();
+  show.cur = v;
+}
+function go(v, top){
+  let changed = false;
+  try { if (location.hash !== '#' + v){ location.hash = v; changed = true; } } catch(e) {}
+  if (!changed) show(v);
+  if (top) scrollTo(0, 0);
+}
+addEventListener('hashchange', () => { show((location.hash || '#home').slice(1)); scrollTo(0, 0); });
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.hasAttribute('data-home')){ go('home', true); return; }
+  if (t.dataset.sec){ startSection(t.dataset.sec); return; }
+  if (t.classList.contains('ch') && t.dataset.o != null){ choose(+t.dataset.o); return; }
+  if (t.classList.contains('gb')){ S.cur.idx = +t.dataset.i; save(); $('gridPanel').hidden = true; renderQuiz(); scrollTo(0, 0); return; }
+  const segp = t.parentElement && t.parentElement.classList.contains('seg') ? t.parentElement.id : '';
+  if (segp){ const v = t.dataset.v; if (segp === 'xScope') X.scope = v; if (segp === 'xN') X.n = +v; if (segp === 'xT') X.t = +v; renderSetup(); return; }
+  switch (t.id){
+    case 'aExam': go('setup', true); break;
+    case 'aRandom': start('practice', shuffle(Q.map(x => x.id)).slice(0, 20), 'สุ่มฝึก 20 ข้อ'); break;
+    case 'aWrong': start('practice', shuffle(wrongIds()), 'ทบทวนข้อที่ผิด'); break;
+    case 'aMark': start('practice', S.bm.slice(), 'ข้อที่บุ๊กมาร์กไว้'); break;
+    case 'resumeGo': go('quiz', true); break;
+    case 'resumeDrop': S.cur = null; save(); renderHome(); break;
+    case 'xStart': startExam(); break;
+    case 'fPrev': move(-1); break;
+    case 'fNext': move(1); break;
+    case 'fEnd': finishPractice(); break;
+    case 'fBack': S.cur = null; save(); go('result', true); break;
+    case 'fSubmit': renderFoot(true); break;
+    case 'fSubmitYes': submitExam(false); break;
+    case 'fSubmitNo': renderFoot(); break;
+    case 'qGrid': { const gp = $('gridPanel'); gp.hidden = !gp.hidden; if (!gp.hidden){ renderGrid(); scrollTo(0, 0); } break; }
+    case 'qMark': {
+      const c = S.cur, id = c.ids[c.idx], i = S.bm.indexOf(id);
+      if (i >= 0) S.bm.splice(i, 1); else S.bm.push(id);
+      if (c.mode === 'exam') c.flag[id] = i < 0;
+      save(); renderQuiz(); toast(i >= 0 ? 'เอาออกจากบุ๊กมาร์กแล้ว' : 'บุ๊กมาร์กไว้ทบทวนแล้ว'); break;
+    }
+    case 'rWrong': review(true); break;
+    case 'rAll': review(false); break;
+    case 'rAgain': if (S.last && S.last.mode === 'exam') go('setup', true); else go('home', true); break;
+    case 'oShuf': S.set.shuf = !S.set.shuf; save(); renderHome(); break;
+    case 'oBig': S.set.big = !S.set.big; document.documentElement.classList.toggle('big', S.set.big); save(); renderHome(); break;
+    case 'oReset': $('resetAsk').hidden = false; break;
+    case 'resetNo': $('resetAsk').hidden = true; break;
+    case 'resetYes': {
+      const keep = S.set; S = {st:{}, bm:[], hist:[], set: keep, cur: null, last: null}; save();
+      $('resetAsk').hidden = true; renderHome(); toast('ล้างข้อมูลเรียบร้อย'); break;
+    }
+  }
+});
+document.addEventListener('keydown', e => {
+  if (show.cur !== 'quiz' || e.altKey || e.ctrlKey || e.metaKey) return;
+  const k = e.key, c = S.cur; if (!c) return;
+  const map = {'1':0,'2':1,'3':2,'4':3,'ก':0,'ข':1,'ค':2,'ง':3};
+  if (k in map){ const p = c.order[c.ids[c.idx]] || [0,1,2,3]; choose(p[map[k]]); e.preventDefault(); }
+  else if (k === 'ArrowRight' || k === 'Enter'){ if (e.target.tagName === 'BUTTON' && k === 'Enter') return; move(1); }
+  else if (k === 'ArrowLeft') move(-1);
+});
+
+document.documentElement.classList.toggle('big', !!S.set.big);
+show((location.hash || '#home').slice(1));
+}
+</script>
+<script>
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>

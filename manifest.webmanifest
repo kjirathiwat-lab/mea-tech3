@@ -1,0 +1,16 @@
+{
+  "name": "ติวสอบช่างเทคนิคไฟฟ้า 3",
+  "short_name": "ติวช่างไฟ 3",
+  "description": "แนวข้อสอบช่างเทคนิคไฟฟ้า 3 ทุกหมวด พร้อมเฉลยและคำอธิบาย ใช้งานได้แม้ไม่มีอินเทอร์เน็ต",
+  "lang": "th",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1d2127",
+  "theme_color": "#1d2127",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
